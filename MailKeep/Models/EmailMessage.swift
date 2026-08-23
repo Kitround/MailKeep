@@ -59,6 +59,9 @@ struct EmailMessage: Identifiable, Sendable {
     var mboxLength: Int = 0
     // Raw data kept only during streaming fallback
     var rawData: Data? = nil
+    /// Sender, subject and recipient folded to lower case once, when the list is built.
+    /// The search used to lower-case all three on every message on every keystroke.
+    var searchKey: String = ""
 
     var displaySender: String {
         let s = from.trimmingCharacters(in: .whitespaces)

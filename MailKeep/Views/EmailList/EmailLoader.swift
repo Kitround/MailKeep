@@ -15,8 +15,15 @@ final class EmailLoader: ObservableObject {
     nonisolated private static let partialPublishInterval: TimeInterval = 0.4
     private var visibleCount = EmailLoader.pageSize
 
-    var hasMore: Bool { searchQuery.isEmpty && visibleCount < allEmails.count }
+    var hasMore: Bool { visibleCount < matched.count }
     var isSearching: Bool { !searchQuery.isEmpty }
+    /// How many rows the current query matches — the whole list when there is no query.
+    var matchCount: Int { matched.count }
+
+    /// The rows the current query matches. Search used to hand SwiftUI every single match
+    /// at once while browsing paged fifty at a time; a query matching a large folder built
+    /// a hundred-thousand-row list.
+    private var matched: [EmailMessage] = []
 
     private var loadedURLs: [URL] = []
     private var loadGeneration = 0          // bumped on every reload — keeps stale updates out
@@ -83,7 +90,7 @@ final class EmailLoader: ObservableObject {
 
     func loadMore() {
         guard hasMore else { return }
-        visibleCount = min(visibleCount + Self.pageSize, allEmails.count)
+        visibleCount = min(visibleCount + Self.pageSize, matched.count)
         updateVisible()
     }
 
@@ -93,14 +100,29 @@ final class EmailLoader: ObservableObject {
         searchQuery = query
         searchTask?.cancel()
         guard !query.isEmpty else {
+            matched = allEmails
             visibleCount = Self.pageSize
             updateVisible()
             return
         }
-        searchTask = Task { @MainActor in
+        let haystack = allEmails
+        searchTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(200))
             guard !Task.isCancelled else { return }
-            self.updateVisible()
+            let needle = query.lowercased()
+            // Off the main actor: scanning a five-year folder took around half a second
+            // per keystroke, and it ran between the user pressing a key and the interface
+            // answering.
+            let hits = await Task.detached(priority: .userInitiated) {
+                haystack.filter { $0.searchKey.contains(needle) }
+            }.value
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                guard let self, self.searchQuery == query else { return }
+                self.matched = hits
+                self.visibleCount = Self.pageSize
+                self.updateVisible()
+            }
         }
     }
 
@@ -127,6 +149,9 @@ final class EmailLoader: ObservableObject {
                 guard let loader else { return }
                 if let idx = loader.allEmails.firstIndex(where: { $0.id == parsed.id }) {
                     loader.allEmails[idx] = parsed
+                }
+                if let idx = loader.matchedIndex(of: parsed.id) {
+                    loader.updateMatched(at: idx, with: parsed)
                 }
                 if let idx = loader.visibleEmails.firstIndex(where: { $0.id == parsed.id }) {
                     loader.visibleEmails[idx] = parsed
@@ -265,12 +290,22 @@ final class EmailLoader: ObservableObject {
             msg.mboxOffset = entry.offset
             msg.mboxLength = entry.length
             msg.hasAttachments = entry.hasAttachments
+            msg.searchKey = "\(entry.from) \(entry.subject) \(entry.to)".lowercased()
             return msg
         }
         allEmails.sort { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
         totalCount = allEmails.count
+        matched = allEmails
         updateVisible()
         isLoading = false
+    }
+
+    fileprivate func matchedIndex(of id: UUID) -> Int? {
+        matched.firstIndex { $0.id == id }
+    }
+
+    fileprivate func updateMatched(at index: Int, with message: EmailMessage) {
+        matched[index] = message
     }
 
     /// True when every mbox file is described by the index all the way to its last byte.
@@ -304,16 +339,8 @@ final class EmailLoader: ObservableObject {
         !name.isEmpty && !name.contains("/") && !name.contains("\\") && name != "." && name != ".."
     }
 
+    /// One page of whatever is currently matched — browsing and searching alike.
     private func updateVisible() {
-        if searchQuery.isEmpty {
-            visibleEmails = Array(allEmails.prefix(visibleCount))
-        } else {
-            let q = searchQuery.lowercased()
-            visibleEmails = allEmails.filter {
-                $0.from.lowercased().contains(q) ||
-                $0.subject.lowercased().contains(q) ||
-                $0.to.lowercased().contains(q)
-            }
-        }
+        visibleEmails = Array(matched.prefix(visibleCount))
     }
 }

@@ -124,7 +124,8 @@ struct EmailListView: View {
             return String(localized: "\(folder.displayName) — backup en cours…")
         }
         if loader.isSearching {
-            let n = loader.visibleEmails.count
+            // The match count, not the page: results are paged like the rest of the list.
+            let n = loader.matchCount
             return String(localized: "\(n) résultat\(n == 1 ? "" : "s")")
         }
         if loader.isLoading && loader.totalCount > 0 {
