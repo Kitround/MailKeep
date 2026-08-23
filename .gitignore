@@ -10,6 +10,9 @@ Mails/
 CLAUDE.md
 claude.md
 
+# Standalone check harnesses — kept on disk, not published
+Tests/
+
 # Xcode user-specific state
 xcuserdata/
 *.xcuserstate
