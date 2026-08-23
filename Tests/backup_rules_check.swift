@@ -239,6 +239,60 @@ check(folder.name == "&AMk-l&AOk-ments supprim&AOk-s", "folder keeps its wire na
 check(MboxStore.sanitize(folder.name) == "&AMk-l&AOk-ments supprim&AOk-s",
       "the file name on disk is unchanged, so existing backups still match")
 
+print("\nAPPEND continuation — untagged chatter is not a refusal")
+// A server may send untagged responses at any moment, and commonly does during APPEND.
+// Reading one line and demanding a "+" failed the restore on its very first message.
+for (line, want) in [("+ Ready for literal data", IMAPParser.ContinuationOutcome.ready),
+                     ("+", .ready),
+                     ("* 5 EXISTS", .skip),
+                     ("* 1 RECENT", .skip),
+                     ("* OK [UIDNEXT 12] Predicted", .skip),
+                     ("", .skip),
+                     ("A0007 NO [OVERQUOTA] Not enough space", .refused),
+                     ("A0007 OK done", .refused),
+                     ("A00071 OK another tag", .other)] {
+    let got = IMAPParser.classifyContinuationLine(line, tag: "A0007")
+    check(got == want, "\(line.debugDescription) → \(got)")
+}
+
+print("\nliteral sizes — only digits are a literal marker")
+check(IMAPParser.extractLiteralSize(from: "* 1 FETCH (UID 4 BODY[] {100}") == 100, "a real literal")
+check(IMAPParser.extractLiteralSize(from: "* 1 FETCH (BODY[] {0}") == 0, "an empty literal")
+check(IMAPParser.extractLiteralSize(from: "* 1 FETCH (BODY[] {-5}") == nil, "negative size refused")
+check(IMAPParser.extractLiteralSize(from: "* 1 FETCH (BODY[] {}") == nil, "empty size refused")
+check(IMAPParser.extractLiteralSize(from: "A1 OK done") == nil, "an ordinary line")
+
+print("\nnested MIME — real mailers number their boundaries")
+// "----=_Part_1" wrapping "----=_Part_12": the outer boundary is a prefix of the inner
+// one, so a search for the outer delimiter also matches inside the inner's lines.
+let nested = """
+Content-Type: multipart/mixed; boundary="----=_Part_1"\r
+\r
+------=_Part_1\r
+Content-Type: multipart/alternative; boundary="----=_Part_12"\r
+\r
+------=_Part_12\r
+Content-Type: text/plain; charset=utf-8\r
+\r
+TEXTE BRUT\r
+------=_Part_12\r
+Content-Type: text/html; charset=utf-8\r
+\r
+<p>HTML</p>\r
+------=_Part_12--\r
+------=_Part_1\r
+Content-Type: application/pdf\r
+Content-Disposition: attachment; filename="doc.pdf"\r
+\r
+JVBERi0=\r
+------=_Part_1--\r
+"""
+let nestedMsg = EmailParser.parse(data: Data(nested.utf8))
+check(nestedMsg.bodyText?.contains("TEXTE BRUT") == true, "plain part found")
+check(nestedMsg.bodyHTML?.contains("HTML") == true, "html part found")
+check(nestedMsg.attachments.count == 1, "one attachment, not the inner parts too")
+check(nestedMsg.attachments.first?.filename == "doc.pdf", "the attachment is the pdf")
+
 print(failures == 0 ? "\nAll green." : "\n\(failures) failure(s).")
 if failures > 0 { exit(1) }
 }

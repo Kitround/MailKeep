@@ -25,10 +25,30 @@ enum IMAPParser {
         return .untagged(keyword: line, rest: "")
     }
 
+    /// What a line means while a command is waiting for its "+" continuation.
+    enum ContinuationOutcome: Equatable {
+        case ready      // the "+" we were waiting for
+        case refused    // the command answered instead: it was rejected
+        case skip       // untagged chatter, keep reading
+        case other      // anything else — hand it to the caller to decide
+    }
+
+    /// A server may send untagged responses at any moment (RFC 3501 §2.2.2), and commonly
+    /// does during APPEND. Reading exactly one line and demanding a "+" meant a stray
+    /// `* 5 EXISTS` failed the whole restore on its first message.
+    static func classifyContinuationLine(_ line: String, tag: String) -> ContinuationOutcome {
+        if line.hasPrefix("+") { return .ready }
+        if line.hasPrefix(tag + " ") { return .refused }
+        if line.isEmpty || line.hasPrefix("* ") { return .skip }
+        return .other
+    }
+
     static func extractLiteralSize(from line: String) -> Int? {
         guard line.hasSuffix("}") else { return nil }
         guard let open = line.lastIndex(of: "{") else { return nil }
         let sizeStr = line[line.index(after: open)..<line.index(before: line.endIndex)]
+        // Digits only: `Int("-5")` parses, and a negative size is not a literal marker.
+        guard !sizeStr.isEmpty, sizeStr.allSatisfy(\.isNumber) else { return nil }
         return Int(sizeStr)
     }
 

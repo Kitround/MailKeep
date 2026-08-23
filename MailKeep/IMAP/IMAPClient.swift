@@ -91,7 +91,7 @@ actor IMAPClient {
             // RFC 3501 quoted strings are 7-bit only — send non-ASCII passwords as a literal.
             let pwBytes = Data(password.utf8)
             try await sendRaw("\(tag) LOGIN \(IMAPParser.quote(username)) {\(pwBytes.count)}\r\n")
-            let contLine = try await receiveLine()
+            let contLine = try await awaitContinuation(tag: tag)
             guard contLine.hasPrefix("+") else {
                 throw IMAPError.authenticationFailed(contLine)
             }
@@ -101,6 +101,20 @@ actor IMAPClient {
         let resp = try await awaitTagged(tag: tag)
         guard case .tagged(_, let status, _) = resp.tagged, status == .ok else {
             throw IMAPError.authenticationFailed(responseText(resp.tagged))
+        }
+    }
+
+    /// Waits for the server's "+" continuation, stepping over anything untagged on the
+    /// way. A server may send untagged responses at any moment (RFC 3501 §2.2.2) and
+    /// commonly does during APPEND — an `* 5 EXISTS` arriving before the continuation
+    /// made the whole restore fail on the first message.
+    private func awaitContinuation(tag: String) async throws -> String {
+        while true {
+            let line = try await receiveLine()
+            switch IMAPParser.classifyContinuationLine(line, tag: tag) {
+            case .skip:                     continue
+            case .ready, .refused, .other:  return line
+            }
         }
     }
 
@@ -120,9 +134,20 @@ actor IMAPClient {
         let resp = try await awaitTagged(tag: tag)
         var folders: [String] = []
         for line in resp.untagged {
-            guard case .untagged(let kw, let rest) = line, kw.uppercased() == "LIST" else { continue }
-            if let name = IMAPParser.parseFolderName(from: rest) {
-                folders.append(name)
+            switch line {
+            case .untagged(let kw, let rest) where kw.uppercased() == "LIST":
+                if let name = IMAPParser.parseFolderName(from: rest) {
+                    folders.append(name)
+                }
+            case .untaggedWithLiteral(let kw, _, let body) where kw.uppercased() == "LIST":
+                // A mailbox name is an astring, so the server may send it as a literal
+                // rather than a quoted string. Only the quoted form was read, and those
+                // folders simply never appeared in the picker.
+                if let name = String(data: body, encoding: .utf8), !name.isEmpty {
+                    folders.append(name)
+                }
+            default:
+                continue
             }
         }
         return folders
@@ -214,8 +239,8 @@ actor IMAPClient {
         cmd += " {\(size)}\r\n"
         try await sendRaw(cmd)
 
-        // Wait for continuation "+"
-        let contLine = try await receiveLine()
+        // Wait for continuation "+", stepping over untagged responses on the way.
+        let contLine = try await awaitContinuation(tag: tag)
         guard contLine.hasPrefix("+") else {
             throw IMAPError.appendFailed("Expected continuation, got: \(contLine)")
         }

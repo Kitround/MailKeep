@@ -203,10 +203,9 @@ final class BackupEngine: ObservableObject {
             var bytesWritten: Int64 = 0
             let idxURL = MboxStore.indexURL(baseDir: baseURL, account: account, folderName: folder.name)
             let indexStore = EmailIndexStore(indexURL: idxURL)
-            // Index held in memory for the whole run — the old append() re-read and
-            // rewrote the entire JSON on every flush (O(n²) on large folders).
+            // Index held in memory for the whole run and written once, below.
             var indexEntries = toFetch.isEmpty ? [] : indexStore.load()
-            var newEntriesSinceFlush = 0
+            var indexDirty = false
             var archiveJobs: [ArchiveJob] = []
 
             let key = stopKey(account.id, folder.name)
@@ -260,21 +259,24 @@ final class BackupEngine: ObservableObject {
                     offset: fileOffset, length: fileLength,
                     hasAttachments: written.hasAttachments
                 ))
-                newEntriesSinceFlush += 1
+                indexDirty = true
 
                 if downloadedUIDs.count % 50 == 0 {
                     try await flushUIDs(downloadedUIDs, account: account, folder: folder,
                                         uidValidity: folderStatus.uidValidity)
                     downloadedUIDs = []
                 }
-                if newEntriesSinceFlush >= 250 {
-                    try await save(indexEntries, to: indexStore)
-                    newEntriesSinceFlush = 0
-                }
             }
 
-            // Remaining flush
-            if newEntriesSinceFlush > 0 {
+            // Written once, at the end. The index is a single JSON document, so every
+            // flush rewrote the whole thing: on a folder of 100 000 messages, a flush
+            // every 250 meant four hundred rewrites of a file that ends up tens of
+            // megabytes — gigabytes of writes to save a file the interface only reloads
+            // when the run finishes anyway. A run cut short now leaves an index shorter
+            // than its mbox, which is exactly what `EmailLoader.indexCovers` looks for
+            // and repairs by rebuilding. The UID state still flushes every 50, so
+            // nothing is downloaded twice.
+            if indexDirty {
                 try await save(indexEntries, to: indexStore)
             }
             try await flushUIDs(downloadedUIDs, account: account, folder: folder,

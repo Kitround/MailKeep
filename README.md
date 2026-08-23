@@ -83,7 +83,7 @@ Restored messages arrive flagged `\Seen` (server-side limitation: original flags
 3. Run `UID SEARCH <filter>` (e.g. `SEEN`) — server returns the full UID list matching the filter.
 4. Subtract the UIDs already on disk → fetch only the new ones.
 5. Each message is appended to the right `.mbox` file (`<folder>_YYYY-MM.mbox`), indexed, and its UID added to local state.
-6. UID state is flushed every 50 messages and the index every 250, so an interrupted run resumes cleanly.
+6. UID state is flushed every 50 messages, so an interrupted run resumes without re-downloading. The search index is written once at the end of the run; if a run is cut short, the next time you open the folder the index is rebuilt from the `.mbox` itself.
 
 `UID FETCH` uses `BODY.PEEK[]`, so the `\Seen` flag is never changed on the server.
 
