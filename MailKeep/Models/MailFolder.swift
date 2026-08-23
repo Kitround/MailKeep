@@ -1,6 +1,6 @@
 import Foundation
 
-struct MailFolder: Identifiable, Codable, Hashable {
+struct MailFolder: Identifiable, Codable, Hashable, Sendable {
     var id: UUID = UUID()
     var name: String
     var isEnabled: Bool = true

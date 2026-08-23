@@ -1,6 +1,6 @@
 import Foundation
 
-struct EmailAttachment: Identifiable {
+struct EmailAttachment: Identifiable, Sendable {
     let id = UUID()
     let filename: String   // ex. "rapport.pdf"
     let mimeType: String   // ex. "application/pdf"
@@ -39,7 +39,7 @@ struct EmailAttachment: Identifiable {
     }
 }
 
-struct EmailMessage: Identifiable {
+struct EmailMessage: Identifiable, Sendable {
     var id: UUID = UUID()
     var from: String = ""
     var to: String = ""

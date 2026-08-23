@@ -1,6 +1,6 @@
 import Foundation
 
-struct BackupRun: Identifiable, Codable {
+struct BackupRun: Identifiable, Codable, Sendable {
     var id: UUID = UUID()
     var accountID: UUID
     var accountLabel: String
@@ -27,7 +27,7 @@ struct BackupRun: Identifiable, Codable {
     }
 }
 
-struct BackupProgress: Identifiable {
+struct BackupProgress: Identifiable, Sendable {
     var id: UUID = UUID()
     var accountID: UUID
     var accountLabel: String
@@ -41,7 +41,7 @@ struct BackupProgress: Identifiable {
     /// No `String` raw value any more: the raw text was what the interface showed, and a
     /// raw value is not a literal the compiler's string extraction can see — those ten
     /// labels were the one part of the UI that stayed French in every language.
-    enum Phase {
+    enum Phase: Sendable {
         case connecting
         case authenticating
         case selectingFolder

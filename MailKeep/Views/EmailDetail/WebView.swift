@@ -33,6 +33,10 @@ struct WebView: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
+    /// `@MainActor`: `WKNavigationDelegate`'s methods are main-actor isolated. Without
+    /// it the policy method below only *nearly* matched the protocol requirement — the
+    /// shape of a delegate callback that quietly never fires.
+    @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate {
         // Compiled once for the whole app: blocks every http(s) subresource
         // (tracking pixels, remote images) unless the user opts in.
@@ -57,6 +61,7 @@ struct WebView: NSViewRepresentable {
                 forIdentifier: "mailkeep-block-remote",
                 encodedContentRuleList: Self.blockRulesJSON
             ) { list, _ in
+              MainActor.assumeIsolated {
                 // Completion runs on the main thread. If compilation fails, load a version
                 // with its remote sources neutralised rather than the original HTML: with no
                 // rules, that one fetched every tracking pixel — exactly what the blocking
@@ -69,6 +74,7 @@ struct WebView: NSViewRepresentable {
                 } else {
                     webView.loadHTMLString(Self.neutralizingRemoteSources(in: html), baseURL: nil)
                 }
+              }
             }
         }
 
@@ -96,8 +102,10 @@ struct WebView: NSViewRepresentable {
         /// at `file://`, `smb://` or an app's own scheme fell through to `.allow`.
         private static let loadableSchemes: Set<String> = ["about", "data"]
 
+        // `@MainActor` on the handler as well: without it this only *nearly* matched the
+        // protocol requirement, which is how a delegate callback ends up never firing.
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+                     decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
             let scheme = action.request.url?.scheme?.lowercased()
             if action.navigationType == .linkActivated, let url = action.request.url {
                 if let scheme, Self.openableSchemes.contains(scheme) {

@@ -1,6 +1,6 @@
 import Foundation
 
-struct IMAPAccount: Identifiable, Codable, Hashable {
+struct IMAPAccount: Identifiable, Codable, Hashable, Sendable {
     var id: UUID = UUID()
     var label: String
     var host: String
@@ -58,7 +58,7 @@ struct IMAPAccount: Identifiable, Codable, Hashable {
     }
 }
 
-enum MessageFilter: String, Codable, CaseIterable, Hashable {
+enum MessageFilter: String, Codable, CaseIterable, Hashable, Sendable {
     case all
     case seen
     case unseen
@@ -84,7 +84,7 @@ enum MessageFilter: String, Codable, CaseIterable, Hashable {
     }
 }
 
-struct BackupSchedule: Codable, Hashable {
+struct BackupSchedule: Codable, Hashable, Sendable {
     var isEnabled: Bool = false
     var intervalMinutes: Int = 60
     var lastBackupDate: Date? = nil

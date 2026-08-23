@@ -106,7 +106,8 @@ final class EmailLoader: ObservableObject {
     /// Returns the cached parsed message immediately if available, otherwise parses on a
     /// background thread and updates caches. The optional callback fires on the main actor
     /// once parsing completes (only invoked when a real parse happened).
-    func resolveBody(for email: EmailMessage, onParsed: ((EmailMessage) -> Void)? = nil) -> EmailMessage {
+    func resolveBody(for email: EmailMessage,
+                     onParsed: (@MainActor @Sendable (EmailMessage) -> Void)? = nil) -> EmailMessage {
         let bodyAlreadyLoaded = email.bodyHTML != nil || email.bodyText != nil
         let attachmentsAlreadyLoaded = !email.hasAttachments || !email.attachments.isEmpty
         if bodyAlreadyLoaded && attachmentsAlreadyLoaded { return email }

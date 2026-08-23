@@ -57,18 +57,19 @@ final class BackupEngine: ObservableObject {
     func backupAll() async {
         guard let state = appState else { return }
         var succeededAccounts: Set<UUID> = []
-        await withTaskGroup(of: (UUID, Bool).self) { group in
+        // Each child answers with its own id or nothing. Returning a tuple instead left
+        // the isolation checker unable to reason about the group at all.
+        await withTaskGroup(of: UUID?.self) { group in
             for account in state.accounts where account.isEnabled {
-                group.addTask { @MainActor in
-                    var ok = false
-                    for folder in account.folders where folder.isEnabled {
-                        if await self.backupFolder(account: account, folder: folder) { ok = true }
-                    }
-                    return (account.id, ok)
+                // No `@MainActor` on the closure: `backupEnabledFolders` is isolated
+                // already, so the child hops there on its own — and spelling it out here
+                // was a shape the isolation checker could not verify at all.
+                group.addTask {
+                    await self.backupEnabledFolders(of: account) ? account.id : nil
                 }
             }
-            for await (accountID, ok) in group where ok {
-                succeededAccounts.insert(accountID)
+            for await accountID in group {
+                if let accountID { succeededAccounts.insert(accountID) }
             }
         }
         // lastBackupDate only if at least one folder succeeded — a scheduled backup that
@@ -84,14 +85,21 @@ final class BackupEngine: ObservableObject {
     /// Runs an account's folders one after another — a single IMAP connection open to
     /// that server at a time.
     func backupAccount(_ account: IMAPAccount) async {
-        var anySuccess = false
-        for folder in account.folders where folder.isEnabled {
-            if await backupFolder(account: account, folder: folder) { anySuccess = true }
-        }
+        let anySuccess = await backupEnabledFolders(of: account)
         if anySuccess, var updated = appState?.accounts.first(where: { $0.id == account.id }) {
             updated.schedule.lastBackupDate = Date()
             appState?.updateAccount(updated)
         }
+    }
+
+    /// Walks one account's enabled folders in sequence. True when at least one finished.
+    /// Shared by `backupAll` and `backupAccount`, which ran the same loop side by side.
+    private func backupEnabledFolders(of account: IMAPAccount) async -> Bool {
+        var ok = false
+        for folder in account.folders where folder.isEnabled {
+            if await backupFolder(account: account, folder: folder) { ok = true }
+        }
+        return ok
     }
 
     /// Returns true if the run completed (including a clean user stop), false on error.

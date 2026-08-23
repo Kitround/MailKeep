@@ -18,14 +18,14 @@ enum IMAPResponseLine {
     }
 }
 
-struct FolderStatus {
+struct FolderStatus: Sendable {
     var name: String
     var exists: UInt32 = 0
     var uidValidity: UInt32 = 0
     var uidNext: UInt32 = 0
 }
 
-struct FetchedMessage {
+struct FetchedMessage: Sendable {
     var uid: UInt32
     var rfc822: Data
     var internalDate: String

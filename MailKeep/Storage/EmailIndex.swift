@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Index entry
 
-struct EmailIndexEntry: Codable, Identifiable {
+struct EmailIndexEntry: Codable, Identifiable, Sendable {
     var id: UUID
     var from: String
     var to: String
@@ -17,7 +17,7 @@ struct EmailIndexEntry: Codable, Identifiable {
 
 // MARK: - Index store
 
-struct EmailIndexStore {
+struct EmailIndexStore: Sendable {
     let url: URL
 
     init(indexURL: URL) {

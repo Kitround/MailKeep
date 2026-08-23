@@ -1,11 +1,11 @@
 import Foundation
 
-struct FolderState: Codable {
+struct FolderState: Codable, Sendable {
     var uidValidity: UInt32
     var backedUpUIDs: Set<UInt32>
 }
 
-struct StateStore {
+struct StateStore: Sendable {
     private let baseURL: URL
 
     init() {

@@ -19,8 +19,14 @@ private struct ColumnWidthLock: NSViewRepresentable {
 
     private static let identifier = "MailKeepSidebarWidth"
 
+    /// `@MainActor`: the notification block below is `@Sendable`, and this coordinator
+    /// only ever touches AppKit views.
+    @MainActor
     final class Coordinator {
-        var observer: NSObjectProtocol?
+        // `nonisolated(unsafe)`: `deinit` is not main-actor isolated and this is the one
+        // property it reads. `removeObserver` is thread-safe, and the token is written
+        // once, from the main actor, long before any deinit can run.
+        nonisolated(unsafe) var observer: NSObjectProtocol?
         var apply: (() -> Void)?
         deinit { observer.map(NotificationCenter.default.removeObserver) }
     }
@@ -45,7 +51,16 @@ private struct ColumnWidthLock: NSViewRepresentable {
                 forName: NSSplitView.didResizeSubviewsNotification,
                 object: nil, queue: .main
             ) { [weak coordinator] _ in
-                DispatchQueue.main.async { coordinator?.apply?() }
+                // `queue: .main` above, so this already arrives on the main thread; the
+                // extra hop is the deferral that keeps us out of AppKit's own pass.
+                // The block's capture stays weak — the coordinator owns the observer, and
+                // a strong one here would be the cycle that keeps `deinit` from ever
+                // removing it. Bound to a `let` before the hop so the inner closure
+                // captures a value rather than the weak var itself.
+                guard let coordinator else { return }
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated { coordinator.apply?() }
+                }
             }
         }
         // Deferred: at call time the view is not in the split view hierarchy yet.

@@ -382,13 +382,24 @@ enum MessageArchiver {
 /// One-shot image download with hard limits: 2xx only, body size capped *during*
 /// streaming (a hostile URL can't buffer gigabytes), and redirects to private/loopback
 /// hosts refused (SSRF defense). One instance per request.
-private final class ImageFetcher: NSObject, URLSessionDataDelegate {
+///
+/// Every piece of mutable state lives behind one lock. `URLSession` conforms its delegate
+/// to `Sendable`, and this one held four mutable stored properties written from the
+/// session's delegate queue while `run` wrote the continuation from the caller's thread.
+/// The ordering happened to hold — the continuation is stored before `resume()` — but
+/// nothing enforced it, and nothing made those writes visible across threads.
+private final class ImageFetcher: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let maxBytes: Int
     private let timeout: TimeInterval
-    private var buffer = Data()
-    private var headerOK = false
-    private var continuation: CheckedContinuation<Data?, Never>?
-    private var settled = false
+
+    private struct State {
+        var buffer = Data()
+        var headerOK = false
+        var continuation: CheckedContinuation<Data?, Never>?
+        var settled = false
+    }
+    private let lock = NSLock()
+    private var state = State()
 
     init(maxBytes: Int, timeout: TimeInterval) {
         self.maxBytes = maxBytes
@@ -404,15 +415,20 @@ private final class ImageFetcher: NSObject, URLSessionDataDelegate {
         let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         return await withCheckedContinuation { (cont: CheckedContinuation<Data?, Never>) in
-            continuation = cont
+            lock.lock()
+            state.continuation = cont
+            lock.unlock()
             session.dataTask(with: request).resume()
         }
     }
 
+    /// Resumes the continuation exactly once, whoever gets here first.
     private func settle(_ result: Data?) {
-        guard !settled, let cont = continuation else { return }
-        settled = true
-        continuation = nil
+        lock.lock()
+        guard !state.settled, let cont = state.continuation else { lock.unlock(); return }
+        state.settled = true
+        state.continuation = nil
+        lock.unlock()
         cont.resume(returning: result)
     }
 
@@ -423,13 +439,16 @@ private final class ImageFetcher: NSObject, URLSessionDataDelegate {
               http.expectedContentLength <= Int64(maxBytes) else {
             completionHandler(.cancel); settle(nil); return
         }
-        headerOK = true
+        lock.withLock { state.headerOK = true }
         completionHandler(.allow)
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        buffer.append(data)
-        if buffer.count > maxBytes { dataTask.cancel(); settle(nil) }
+        let overflowed = lock.withLock { () -> Bool in
+            state.buffer.append(data)
+            return state.buffer.count > maxBytes
+        }
+        if overflowed { dataTask.cancel(); settle(nil) }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask,
@@ -445,6 +464,9 @@ private final class ImageFetcher: NSObject, URLSessionDataDelegate {
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        settle(error == nil && headerOK ? buffer : nil)
+        let payload = lock.withLock { () -> Data? in
+            error == nil && state.headerOK ? state.buffer : nil
+        }
+        settle(payload)
     }
 }

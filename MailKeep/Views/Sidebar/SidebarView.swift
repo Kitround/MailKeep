@@ -3,6 +3,10 @@ import AppKit
 
 /// A menu entry described once, rendered either by SwiftUI (right click) or by AppKit
 /// (the sidebar's "…" button).
+///
+/// `@MainActor`: `run` closes over view state, so the type was never safe to hand to
+/// another thread — and `separator`, a `static let` of it, was shared mutable state.
+@MainActor
 struct MenuAction {
     let title: String
     let enabled: Bool
@@ -16,7 +20,7 @@ struct MenuAction {
         self.run = run
     }
 
-    static let separator = MenuAction(separator: ())
+    static var separator: MenuAction { MenuAction(separator: ()) }
 
     private init(separator _: ()) {
         title = ""
@@ -30,6 +34,7 @@ extension NSMenu {
     /// Opens a real macOS menu at the pointer. Preferred over a SwiftUI `Menu`, which
     /// imposes its own chrome — that offsets its glyph from the sidebar's other icons and
     /// turns it black in dark mode.
+    @MainActor
     static func popUpAtPointer(items: [MenuAction]) {
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -42,6 +47,7 @@ extension NSMenu {
 }
 
 /// An `NSMenuItem` that calls a closure — AppKit can only target selectors.
+@MainActor
 private final class ClosureMenuItem: NSMenuItem {
     private let handler: () -> Void
 
