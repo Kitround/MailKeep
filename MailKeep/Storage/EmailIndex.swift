@@ -30,12 +30,26 @@ struct EmailIndexStore: Sendable {
 
     // MARK: Read / Write
 
+    /// The index is an envelope around the entries, not a bare array.
+    ///
+    /// That is the whole point: an index written by an older build *is* a bare array and
+    /// no longer decodes, so it reads as empty and the folder rebuilds itself once. Which
+    /// it needs to — those indexes hold subjects decoded before the RFC 2047 fix, with a
+    /// stray space wherever the sender's client had wrapped a long non-ASCII subject.
+    /// Bump `currentVersion` for any later change that makes stored entries wrong again.
+    private struct Envelope: Codable {
+        var version: Int
+        var entries: [EmailIndexEntry]
+    }
+    private static let currentVersion = 2
+
     func load() -> [EmailIndexEntry] {
         guard let data = try? Data(contentsOf: url),
-              let entries = try? JSONDecoder().decode([EmailIndexEntry].self, from: data) else {
+              let envelope = try? JSONDecoder().decode(Envelope.self, from: data),
+              envelope.version == Self.currentVersion else {
             return []
         }
-        return entries
+        return envelope.entries
     }
 
     func save(_ entries: [EmailIndexEntry]) throws {
@@ -43,7 +57,8 @@ struct EmailIndexStore: Sendable {
             at: url.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        try JSONEncoder().encode(entries).write(to: url, options: .atomic)
+        let envelope = Envelope(version: Self.currentVersion, entries: entries)
+        try JSONEncoder().encode(envelope).write(to: url, options: .atomic)
     }
 
 }

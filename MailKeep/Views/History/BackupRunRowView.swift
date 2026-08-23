@@ -146,6 +146,8 @@ struct BackupRunRowView: View {
     // MARK: - Icon
 
     private var statusIcon: some View {
+        // Colour and shape were the only thing saying how a run ended — and for a failed
+        // one the stats line renders nothing at all.
         Group {
             switch run.status {
             case .inProgress:
@@ -168,6 +170,19 @@ struct BackupRunRowView: View {
                     .font(.title2)
                     .frame(width: 22, height: 22)
             }
+        }
+        .accessibilityLabel(statusLabel)
+    }
+
+    /// `String(localized:)`, not a `LocalizedStringKey` handed back from here: a key
+    /// returned by a property is never seen by the compiler's string extraction, so these
+    /// four would have stayed French in every language — the trap the phase labels were in.
+    private var statusLabel: String {
+        switch run.status {
+        case .inProgress: return String(localized: "Backup en cours")
+        case .success:    return String(localized: "Backup réussi")
+        case .stopped:    return String(localized: "Backup arrêté")
+        case .failed:     return String(localized: "Backup échoué")
         }
     }
 

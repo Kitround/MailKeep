@@ -127,6 +127,9 @@ enum SidebarIcon {
 struct SidebarIconLabel: View {
     let systemName: String
     let isHovered: Bool
+    /// What the control is, spoken. The glyph is the whole button — with nothing but an
+    /// SF Symbol to go on, VoiceOver announced the symbol's own name, in English.
+    let label: LocalizedStringKey
 
     var body: some View {
         Image(systemName: systemName)
@@ -134,6 +137,7 @@ struct SidebarIconLabel: View {
             .foregroundStyle(isHovered ? .primary : .secondary)
             .frame(width: SidebarIcon.hit, height: SidebarIcon.hit)
             .contentShape(Rectangle())
+            .accessibilityLabel(label)
     }
 }
 

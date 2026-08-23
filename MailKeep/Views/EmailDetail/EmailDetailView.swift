@@ -236,6 +236,7 @@ struct EmailDetailView: View {
                         HStack(spacing: 8) {
                             if !allowRemoteContent {
                                 Image(systemName: "photo.badge.exclamationmark")
+                                    .accessibilityHidden(true)
                                     .foregroundStyle(.secondary)
                                 Text("Images distantes bloquées pour protéger votre vie privée.")
                                     .font(.caption)
@@ -296,6 +297,7 @@ struct AttachmentChip: View {
             Image(systemName: attachment.sfSymbol)
                 .font(.system(size: 13))
                 .foregroundStyle(.blue)
+                .accessibilityHidden(true)   // the name and size follow
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(attachment.filename)
@@ -314,6 +316,7 @@ struct AttachmentChip: View {
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Enregistrer \(attachment.filename)")
             .help("Enregistrer \(attachment.filename)")
         }
         .padding(.horizontal, 10)

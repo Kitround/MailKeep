@@ -25,6 +25,7 @@ struct FolderRowView: View {
         HStack(spacing: 4) {
             HStack(alignment: .center) {
                 Image(systemName: iconName)
+                    .accessibilityHidden(true)   // the folder's name is right beside it
                     .frame(width: 16)
                     .foregroundStyle(folder.isEnabled ? .primary : .tertiary)
                 Text(folder.displayName)
@@ -36,6 +37,7 @@ struct FolderRowView: View {
                     Image(systemName: "pause.circle")
                         .foregroundStyle(.tertiary)
                         .font(.caption)
+                        .accessibilityLabel("Sauvegarde désactivée")
                 }
             }
             .contentShape(Rectangle())
@@ -49,7 +51,8 @@ struct FolderRowView: View {
             Button {
                 NSMenu.popUpAtPointer(items: actionItems)
             } label: {
-                SidebarIconLabel(systemName: "ellipsis.circle", isHovered: iconHovered)
+                SidebarIconLabel(systemName: "ellipsis.circle", isHovered: iconHovered,
+                                 label: "Actions du dossier")
             }
             .buttonStyle(.plain)
             .onHover { iconHovered = $0 }

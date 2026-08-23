@@ -20,6 +20,7 @@ struct AccountRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Image(systemName: "chevron.right")
+                        .accessibilityHidden(true)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(isExpanded ? 90 : 0))
@@ -43,7 +44,8 @@ struct AccountRowView: View {
                 ProgressView().controlSize(.small)
             }
             Button(action: onEdit) {
-                SidebarIconLabel(systemName: "gearshape", isHovered: gearHovered)
+                SidebarIconLabel(systemName: "gearshape", isHovered: gearHovered,
+                                 label: "Réglages du compte")
             }
             .buttonStyle(.plain)
             .onHover { gearHovered = $0 }
@@ -94,6 +96,7 @@ struct AccountRowView: View {
             if let next = account.schedule.nextBackupDate, next > Date() {
                 HStack(spacing: 3) {
                     Image(systemName: "clock")
+                        .accessibilityHidden(true)
                     Text(next, format: .dateTime.day().month(.abbreviated).hour().minute())
                 }
                 .font(.caption2)

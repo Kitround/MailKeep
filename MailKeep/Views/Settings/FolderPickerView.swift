@@ -52,6 +52,12 @@ struct FolderPickerView: View {
                             }
                         }
                         .contentShape(Rectangle())
+                        // The checkmark glyph, and its colour, were the only thing
+                        // carrying "selected".
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(
+                            selectedNames.contains(name) ? [.isButton, .isSelected] : .isButton
+                        )
                         .onTapGesture {
                             if selectedNames.contains(name) {
                                 selectedNames.remove(name)

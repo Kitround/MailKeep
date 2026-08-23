@@ -442,37 +442,64 @@ enum EmailParser {
 
     // MARK: - RFC 2047 encoded words in headers
 
+    /// Decodes the RFC 2047 encoded words in a header value.
+    ///
+    /// Assembled front to back rather than spliced back to front, because of §6.2: the
+    /// whitespace separating two *adjacent* encoded words is not part of the text and has
+    /// to go. An encoded word may hold at most 75 characters, so every subject longer than
+    /// a line arrives as several of them — which is to say nearly every non-ASCII subject.
+    /// The old pass tried to strip those spaces afterwards, matching `?= =?` in a string
+    /// where the decoding had already removed both, so it never once fired: "Réunion de
+    /// lundi" came out with a space wherever the sender's client had wrapped it.
     static func decodeHeaderValue(_ value: String) -> String {
-        var result = value
         let pattern = #"=\?([^?]+)\?([BbQq])\?([^?]*)\?="#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return value }
-        let nsVal = value as NSString
-        let matches = regex.matches(in: value, range: NSRange(value.startIndex..., in: value))
+        let ns = value as NSString
+        let matches = regex.matches(in: value, range: NSRange(location: 0, length: ns.length))
+        guard !matches.isEmpty else { return value }
 
-        for match in matches.reversed() {
-            guard match.numberOfRanges == 4 else { continue }
-            let charset  = nsVal.substring(with: match.range(at: 1))
-            let encoding = nsVal.substring(with: match.range(at: 2)).uppercased()
-            let encoded  = nsVal.substring(with: match.range(at: 3))
+        var out = ""
+        var cursor = 0
+        var previousWasEncoded = false
 
-            var decoded: String?
-            if encoding == "B" {
-                if let data = Data(base64Encoded: encoded, options: .ignoreUnknownCharacters) {
-                    decoded = bytesToString(data, charset: charset.lowercased())
-                }
-            } else { // Q encoding
-                let qText = encoded.replacingOccurrences(of: "_", with: " ")
-                let data = decodeQP(Data(qText.utf8))
-                decoded = bytesToString(data, charset: charset.lowercased())
+        for match in matches where match.numberOfRanges == 4 {
+            let gap = ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
+            // Whitespace between two decoded words is a fold, not a space in the text.
+            let isFoldBetweenWords = previousWasEncoded
+                && !gap.isEmpty
+                && gap.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            if !isFoldBetweenWords { out += gap }
+
+            if let decoded = decodeEncodedWord(
+                charset: ns.substring(with: match.range(at: 1)).lowercased(),
+                encoding: ns.substring(with: match.range(at: 2)).uppercased(),
+                text: ns.substring(with: match.range(at: 3))
+            ) {
+                out += decoded
+                previousWasEncoded = true
+            } else {
+                // Undecodable: show it as it came rather than drop the header.
+                out += ns.substring(with: match.range)
+                previousWasEncoded = false
             }
-
-            if let d = decoded, let range = Range(match.range, in: result) {
-                result.replaceSubrange(range, with: d)
-            }
+            cursor = match.range.location + match.range.length
         }
-        // Clean up adjacent encoded-word spaces: "word1?= =?word2" → "word1word2"
-        result = result.replacingOccurrences(of: "\\?= =\\?", with: "", options: .regularExpression)
-        return result
+        out += ns.substring(from: cursor)
+        return out
+    }
+
+    private static func decodeEncodedWord(charset: String, encoding: String, text: String) -> String? {
+        switch encoding {
+        case "B":
+            guard let data = Data(base64Encoded: text, options: .ignoreUnknownCharacters) else {
+                return nil
+            }
+            return bytesToString(data, charset: charset)
+        default: // Q
+            // In a Q-encoded word "_" stands for a space, not for an underscore.
+            let qText = text.replacingOccurrences(of: "_", with: " ")
+            return bytesToString(decodeQP(Data(qText.utf8)), charset: charset)
+        }
     }
 
     // MARK: - Date parsing

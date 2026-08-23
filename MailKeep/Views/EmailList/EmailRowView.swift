@@ -20,6 +20,7 @@ struct EmailRowView: View {
                     Image(systemName: "paperclip")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
+                        .accessibilityLabel("Pièce jointe")
                 }
                 if let date = email.date {
                     Text(date, style: .date)

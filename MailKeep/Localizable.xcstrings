@@ -480,6 +480,17 @@
         }
       }
     },
+    "Backup arrêté": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup stopped"
+          }
+        }
+      }
+    },
     "Backup automatique": {
       "extractionState": "manual",
       "localizations": {
@@ -487,6 +498,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatic backup"
+          }
+        }
+      }
+    },
+    "Backup en cours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backing up"
           }
         }
       }
@@ -502,6 +524,17 @@
         }
       }
     },
+    "Backup réussi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup succeeded"
+          }
+        }
+      }
+    },
     "Backup terminé": {
       "extractionState": "manual",
       "localizations": {
@@ -509,6 +542,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Backup complete"
+          }
+        }
+      }
+    },
+    "Backup échoué": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup failed"
           }
         }
       }
@@ -1559,6 +1603,17 @@
         }
       }
     },
+    "Pièce jointe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attachment"
+          }
+        }
+      }
+    },
     "Prochain backup": {
       "extractionState": "manual",
       "localizations": {
@@ -1764,6 +1819,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unexpected response: %@"
+          }
+        }
+      }
+    },
+    "Sauvegarde désactivée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup turned off"
           }
         }
       }

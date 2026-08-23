@@ -28,7 +28,7 @@ static func check(_ condition: Bool, _ label: String) {
     }
 }
 
-static func main() {
+static func main() async {
 let account = IMAPAccount(label: "x", host: "h", username: "u")
 let base = URL(fileURLWithPath: "/tmp/backup")
 
@@ -324,6 +324,137 @@ if let accounts = try? JSONDecoder().decode([IMAPAccount].self, from: Data(legac
     }
 } else {
     check(false, "legacy account JSON decodes at all")
+}
+
+print("\nRFC 2047 — adjacent encoded words join without a space")
+// §6.2: whitespace separating two adjacent encoded words is not part of the text. An
+// encoded word holds at most 75 characters, so every long non-ASCII subject arrives split
+// into several — the spurious space landed in nearly all of them, index included.
+check(EmailParser.decodeHeaderValue("=?UTF-8?B?SGVs?= =?UTF-8?B?bG8=?=") == "Hello",
+      "two words, one space between them")
+check(EmailParser.decodeHeaderValue("=?UTF-8?B?UsOpdW5pb24g?= =?UTF-8?B?ZGUgbHVuZGk=?=") == "Réunion de lundi",
+      "a real French subject as a client would split it")
+check(EmailParser.decodeHeaderValue("Re: =?UTF-8?B?w6l0w6k=?=") == "Re: été",
+      "the space after plain text is kept")
+check(EmailParser.decodeHeaderValue("=?ISO-8859-1?Q?Caf=E9?=") == "Café", "Q / latin-1")
+check(EmailParser.decodeHeaderValue("=?UTF-8?Q?Bonjour_le_monde?=") == "Bonjour le monde",
+      "underscore is a space in a Q word")
+check(EmailParser.decodeHeaderValue("=?windows-1252?Q?It=92s?=") == "It’s", "windows-1252")
+check(EmailParser.decodeHeaderValue("plain") == "plain", "nothing encoded")
+// A fold puts the two words on separate lines; joining them must not leave the space either.
+let foldedSubject = EmailParser.parse(data: Data(
+    "Subject: =?UTF-8?B?SGVs?=\r\n =?UTF-8?B?bG8=?=\r\nFrom: a@b.c\r\n\r\nx".utf8))
+check(foldedSubject.subject == "Hello", "word split across a folded header")
+
+print("\nindex format — an index from an older build rebuilds itself")
+// Old indexes are a bare array and hold subjects decoded before the fix above.
+let idxURL = tmp.appendingPathComponent("legacy_index.json")
+let legacyEntry = """
+[{"id":"3F2504E0-4F89-41D3-9A0C-0305E82C3304","from":"a@b.c","to":"","cc":"",
+  "subject":"Sujet ancien","filename":"INBOX_2026-08.mbox","offset":0,"length":10,
+  "hasAttachments":false}]
+"""
+try? Data(legacyEntry.utf8).write(to: idxURL)
+check(EmailIndexStore(indexURL: idxURL).load().isEmpty, "a bare array reads as empty")
+// And what this build writes round-trips.
+let store = EmailIndexStore(indexURL: tmp.appendingPathComponent("new_index.json"))
+let written = [EmailIndexEntry(id: UUID(), from: "a@b.c", to: "", cc: "", subject: "Réunion",
+                               date: nil, filename: "INBOX_2026-08.mbox", offset: 0, length: 10)]
+try? store.save(written)
+check(store.load().first?.subject == "Réunion", "what this build writes reads back")
+
+print("\nbody charsets and transfer encodings")
+var latin = Data("Content-Type: text/plain; charset=iso-8859-1\r\n\r\n".utf8)
+latin.append(contentsOf: [0x43, 0x61, 0x66, 0xE9])            // "Café" in latin-1
+check(EmailParser.parse(data: latin).bodyText == "Café", "iso-8859-1 body")
+var cp1252 = Data("Content-Type: text/plain; charset=windows-1252\r\n\r\n".utf8)
+cp1252.append(contentsOf: [0x49, 0x74, 0x92, 0x73])           // Outlook's curly apostrophe
+check(EmailParser.parse(data: cp1252).bodyText == "It’s", "windows-1252 body")
+func parsed(_ headers: String, _ body: String) -> EmailMessage {
+    EmailParser.parse(data: Data((headers + "\r\n\r\n" + body).utf8))
+}
+check(parsed("Content-Type: text/plain; charset=x-nope", "repli").bodyText == "repli",
+      "an unknown charset falls back rather than blanking the body")
+check(parsed("Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable",
+             "Caf=C3=A9 et =\r\nsuite").bodyText == "Café et suite",
+      "quoted-printable, escape and soft line break")
+check(parsed("Content-Type: text/plain\r\nContent-Transfer-Encoding: quoted-printable",
+             "a=ZZb").bodyText == "a=ZZb", "an invalid QP escape is kept verbatim")
+// A boundary is a quoted string: it may hold the character that separates parameters.
+let semi = EmailParser.parse(data: Data(
+    "Content-Type: multipart/mixed; boundary=\"a;b\"\r\n\r\n--a;b\r\nContent-Type: text/plain\r\n\r\nDEDANS\r\n--a;b--\r\n".utf8))
+check(semi.bodyText?.contains("DEDANS") == true, "boundary containing a semicolon")
+for raw in ["Wed, 12 Aug 2026 09:15:00 +0200", "12 Aug 2026 09:15:00 +0200",
+            "Wed, 12 Aug 2026 09:15:00 GMT", "Wed, 2 Aug 2026 09:15:00 +0200",
+            "Wed, 12 Aug 2026 09:15:00 +0200 (CEST)"] {
+    check(parsed("Date: \(raw)", "x").date != nil, "date: \(raw)")
+}
+check(parsed("Date: pas une date", "x").date == nil, "an unparseable date is nil, not now")
+
+print("\noffsets — writing and rebuilding an index must agree")
+// An .eml archive is named after its mbox file plus its byte offset. Were a rebuilt index
+// to compute different offsets, every "Copie archivée" button would quietly disappear.
+// A name of its own: the indexCovers check above already wrote INBOX_2026-08.mbox here.
+let roundMbox = tmp.appendingPathComponent("ROUNDTRIP_2026-08.mbox")
+var writtenOffsets: [Int64] = []
+for i in 1...5 {
+    let raw = Data("From: exp\(i)@ex.com\r\nSubject: Message \(i)\r\n\r\nCorps \(i)\r\nFrom the start of a line\r\n".utf8)
+    if let w = try? MboxStore.appendMessage(messageData: raw,
+                                            internalDate: "1\(i)-Aug-2026 09:15:00 +0200",
+                                            sender: MboxStore.extractSender(from: raw),
+                                            to: roundMbox) {
+        writtenOffsets.append(w.offset)
+    }
+}
+let rebuilt = (try? MboxStore.messageRanges(in: roundMbox)) ?? []
+check(rebuilt.map(\.offset) == writtenOffsets, "offsets identical: \(writtenOffsets) vs \(rebuilt.map(\.offset))")
+for (i, r) in rebuilt.enumerated() {
+    let text = String(data: (try? MboxStore.readMessage(at: r.offset, length: r.length, from: roundMbox)) ?? Data(),
+                      encoding: .utf8) ?? ""
+    check(text.contains("Corps \(i + 1)"), "message \(i + 1) reads back")
+    // "From " opening a line is escaped going in and must come back unquoted.
+    check(text.contains("From the start of a line") && !text.contains(">From the start"),
+          "message \(i + 1) un-escaped exactly once")
+}
+
+print("\n.eml archive — a real message any mail client can re-import")
+let archiveSource = Data("""
+From: Rémy <remy@ex.com>\r
+To: Alex <alex@ex.com>\r
+Subject: =?UTF-8?B?UsOpdW5pb24g?= =?UTF-8?B?ZGUgbHVuZGk=?=\r
+Message-ID: <abc123@ex.com>\r
+Date: Wed, 12 Aug 2026 09:15:00 +0200\r
+Content-Type: multipart/mixed; boundary="b1"\r
+\r
+--b1\r
+Content-Type: text/html; charset=utf-8\r
+\r
+<p>Bonjour <b>Alex</b> — accentué</p>\r
+--b1\r
+Content-Type: application/pdf\r
+Content-Transfer-Encoding: base64\r
+Content-Disposition: attachment; filename="rapport été.pdf"\r
+\r
+JVBERi0xLjQK\r
+--b1--\r
+""".utf8)
+let emlURL = tmp.appendingPathComponent("archive.eml")
+await MessageArchiver.archive(rfc822: archiveSource, to: emlURL)
+if let eml = try? Data(contentsOf: emlURL) {
+    let back = EmailParser.parse(data: eml)
+    check(back.subject == "Réunion de lundi", "subject survives")
+    check(back.from.contains("remy@ex.com"), "From survives")
+    check(back.messageID == "<abc123@ex.com>", "Message-ID kept — re-importing does not duplicate")
+    check(back.date != nil, "Date survives")
+    check(back.bodyHTML?.contains("accentué") == true, "html body and accents survive")
+    check(back.attachments.count == 1, "one attachment")
+    check(back.attachments.first?.filename == "rapport été.pdf", "RFC 2231 filename survives")
+    check(back.attachments.first?.data == Data("%PDF-1.4\n".utf8), "attachment bytes intact")
+    let rendered = MessageArchiver.renderHTML(fromEML: eml)
+    check(rendered.contains("Bonjour"), "the offline view renders the body")
+    check(!rendered.contains("cid:"), "no unresolved cid: left in the offline view")
+} else {
+    check(false, ".eml archive written at all")
 }
 
 print(failures == 0 ? "\nAll green." : "\n\(failures) failure(s).")
