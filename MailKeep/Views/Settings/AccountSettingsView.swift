@@ -141,10 +141,10 @@ struct AccountSettingsView: View {
 
     private var filterHint: String {
         switch account.messageFilter {
-        case .all:     return "Tous les messages du dossier seront sauvegardés."
-        case .seen:    return "Seuls les messages déjà lus sont sauvegardés. Les non lus seront ignorés jusqu'à leur lecture."
-        case .unseen:  return "Seuls les messages non lus sont sauvegardés."
-        case .flagged: return "Seuls les messages marqués (drapeau) sont sauvegardés."
+        case .all:     return String(localized: "Tous les messages du dossier seront sauvegardés.")
+        case .seen:    return String(localized: "Seuls les messages déjà lus sont sauvegardés. Les non lus seront ignorés jusqu'à leur lecture.")
+        case .unseen:  return String(localized: "Seuls les messages non lus sont sauvegardés.")
+        case .flagged: return String(localized: "Seuls les messages marqués (drapeau) sont sauvegardés.")
         }
     }
 
@@ -160,7 +160,7 @@ struct AccountSettingsView: View {
                 // this point: a failing LOGOUT reported "failure" for a good connection.
                 try? await client.logout()
                 await MainActor.run {
-                    testResult = "Connexion réussie"
+                    testResult = String(localized: "Connexion réussie")
                     testSuccess = true
                     isTestingConnection = false
                 }
@@ -210,7 +210,7 @@ struct AccountSettingsView: View {
             }
             dismiss()
         } catch {
-            testResult = "Erreur Keychain : \(error.localizedDescription)"
+            testResult = String(localized: "Erreur Keychain : \(error.localizedDescription)")
             testSuccess = false
         }
         isSaving = false

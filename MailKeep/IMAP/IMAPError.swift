@@ -14,16 +14,16 @@ enum IMAPError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .connectionFailed(let s): return "Connexion impossible : \(s)"
-        case .authenticationFailed(let s): return "Authentification échouée : \(s)"
-        case .commandFailed(let tag, let r): return "Commande \(tag) refusée : \(r)"
-        case .unexpectedResponse(let s): return "Réponse inattendue : \(s)"
-        case .serverDisconnected: return "Déconnecté du serveur"
-        case .timeout: return "Délai d'attente dépassé"
-        case .parseError(let s): return "Erreur de parsing : \(s)"
-        case .literalTooLarge(let n): return "Literal trop grand : \(n) octets"
-        case .folderNotFound(let s): return "Dossier introuvable : \(s)"
-        case .appendFailed(let s): return "Réinjection échouée : \(s)"
+        case .connectionFailed(let s): return String(localized: "Connexion impossible : \(s)")
+        case .authenticationFailed(let s): return String(localized: "Authentification échouée : \(s)")
+        case .commandFailed(let tag, let r): return String(localized: "Commande \(tag) refusée : \(r)")
+        case .unexpectedResponse(let s): return String(localized: "Réponse inattendue : \(s)")
+        case .serverDisconnected: return String(localized: "Déconnecté du serveur")
+        case .timeout: return String(localized: "Délai d'attente dépassé")
+        case .parseError(let s): return String(localized: "Erreur de parsing : \(s)")
+        case .literalTooLarge(let n): return String(localized: "Literal trop grand : \(n) octets")
+        case .folderNotFound(let s): return String(localized: "Dossier introuvable : \(s)")
+        case .appendFailed(let s): return String(localized: "Réinjection échouée : \(s)")
         }
     }
 }

@@ -164,7 +164,7 @@ struct EmailDetailView: View {
         .background(.background)
     }
 
-    private func headerRow(label: String, value: String) -> some View {
+    private func headerRow(label: LocalizedStringKey, value: String) -> some View {
         GridRow {
             Text(label)
                 .foregroundStyle(.secondary)

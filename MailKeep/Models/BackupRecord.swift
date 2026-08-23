@@ -38,17 +38,35 @@ struct BackupProgress: Identifiable {
     var currentUID: UInt32? = nil
     var errorMessage: String? = nil
 
-    enum Phase: String {
-        case connecting = "Connexion…"
-        case authenticating = "Authentification…"
-        case selectingFolder = "Sélection du dossier…"
-        case fetchingUIDList = "Récupération des UIDs…"
-        case downloadingMessages = "Téléchargement des messages…"
-        case archiving = "Archivage du contenu…"
-        case importing = "Importation en cours…"
-        case stopped = "Arrêté"
-        case done = "Terminé"
-        case failed = "Échec"
+    /// No `String` raw value any more: the raw text was what the interface showed, and a
+    /// raw value is not a literal the compiler's string extraction can see — those ten
+    /// labels were the one part of the UI that stayed French in every language.
+    enum Phase {
+        case connecting
+        case authenticating
+        case selectingFolder
+        case fetchingUIDList
+        case downloadingMessages
+        case archiving
+        case importing
+        case stopped
+        case done
+        case failed
+
+        var label: String {
+            switch self {
+            case .connecting:          return String(localized: "Connexion…")
+            case .authenticating:      return String(localized: "Authentification…")
+            case .selectingFolder:     return String(localized: "Sélection du dossier…")
+            case .fetchingUIDList:     return String(localized: "Récupération des UIDs…")
+            case .downloadingMessages: return String(localized: "Téléchargement des messages…")
+            case .archiving:           return String(localized: "Archivage du contenu…")
+            case .importing:           return String(localized: "Importation en cours…")
+            case .stopped:             return String(localized: "Arrêté")
+            case .done:                return String(localized: "Terminé")
+            case .failed:              return String(localized: "Échec")
+            }
+        }
     }
 
     var percentComplete: Double {

@@ -407,6 +407,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.mailkeep.MailKeep;
 				PRODUCT_NAME = MailKeep;
 				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
 		};
@@ -431,6 +432,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.mailkeep.MailKeep;
 				PRODUCT_NAME = MailKeep;
 				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
 		};

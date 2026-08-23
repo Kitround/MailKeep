@@ -143,8 +143,9 @@ final class AppState: ObservableObject {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.message = "Choisissez le dossier où stocker les sauvegardes mbox"
-        panel.prompt = "Choisir"
+        // AppKit takes plain strings — nothing here is localized unless we ask.
+        panel.message = String(localized: "Choisissez le dossier où stocker les sauvegardes mbox")
+        panel.prompt = String(localized: "Choisir")
         if panel.runModal() == .OK, let url = panel.url {
             backupBaseURL = url
             saveBackupBookmark(url)

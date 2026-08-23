@@ -87,11 +87,11 @@ enum KeychainError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notFound:
-            return "Mot de passe non trouvé — veuillez le saisir à nouveau."
+            return String(localized: "Mot de passe non trouvé — veuillez le saisir à nouveau.")
         case .saveFailed(let status):
-            return "Échec de l'enregistrement du mot de passe (Keychain \(status))."
+            return String(localized: "Échec de l'enregistrement du mot de passe (Keychain \(status)).")
         case .loadFailed(let status):
-            return "Échec de la lecture du mot de passe (Keychain \(status))."
+            return String(localized: "Échec de la lecture du mot de passe (Keychain \(status)).")
         }
     }
 }

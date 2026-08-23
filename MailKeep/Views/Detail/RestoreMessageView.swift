@@ -133,7 +133,7 @@ struct RestoreMessageView: View {
     }
 
     @ViewBuilder
-    private func infoRow(label: String, value: String) -> some View {
+    private func infoRow(label: LocalizedStringKey, value: String) -> some View {
         GridRow {
             Text(label)
                 .foregroundStyle(.secondary)

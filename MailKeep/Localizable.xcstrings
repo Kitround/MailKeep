@@ -1,79 +1,6 @@
 {
   "sourceLanguage": "fr",
   "strings": {
-    "%@ / %@ messages": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / %@ messages"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ / %2$@ messages"
-          }
-        }
-      }
-    },
-    "%@ / %@ téléchargés": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / %@ downloaded"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ / %2$@ téléchargés"
-          }
-        }
-      }
-    },
-    "%@ dossier(s) actifs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ active folder(s)"
-          }
-        }
-      }
-    },
-    "%@ emails de plus": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ more emails"
-          }
-        }
-      }
-    },
-    "%@ entrée%@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ entries"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ entrée%2$@"
-          }
-        }
-      }
-    },
     "%@ — %@": {
       "extractionState": "manual",
       "localizations": {
@@ -91,30 +18,145 @@
         }
       }
     },
-    "%@/%@": {
+    "%@ — %lld chargés…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@/%@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@/%2$@"
+            "value": "%1$@ — %2$lld loaded…"
           }
         }
       }
     },
-    "(Sans sujet)": {
+    "%@ — %lld email%@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "(No subject)"
+            "value": "%1$@ — %2$lld email%3$@"
+          }
+        }
+      }
+    },
+    "%@ — backup en cours…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — backing up…"
+          }
+        }
+      }
+    },
+    "%lld / %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "%lld / %lld messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld / %2$lld messages"
+          }
+        }
+      }
+    },
+    "%lld / %lld téléchargés": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld / %2$lld downloaded"
+          }
+        }
+      }
+    },
+    "%lld dossier(s) actifs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld active folder(s)"
+          }
+        }
+      }
+    },
+    "%lld emails de plus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld more emails"
+          }
+        }
+      }
+    },
+    "%lld entrée%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld entries"
+          }
+        }
+      }
+    },
+    "%lld existants": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld existing"
+          }
+        }
+      }
+    },
+    "%lld nouveaux": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld new"
+          }
+        }
+      }
+    },
+    "%lld résultat%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld result%2$@"
+          }
+        }
+      }
+    },
+    "%lld téléchargés": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld downloaded"
           }
         }
       }
@@ -196,6 +238,17 @@
         }
       }
     },
+    "Actions du dossier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder actions"
+          }
+        }
+      }
+    },
     "Activer les backups automatiques": {
       "extractionState": "manual",
       "localizations": {
@@ -203,6 +256,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enable automatic backups"
+          }
+        }
+      }
+    },
+    "Activez pour créer en plus, par mail, un .eml autonome qui récupère les images distantes (liens http) avant qu'elles ne disparaissent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on to also create, per message, a self-contained .eml that fetches remote images (http links) before they disappear."
           }
         }
       }
@@ -236,6 +300,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Archivage du contenu…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiving content…"
+          }
+        }
+      }
+    },
+    "Archive complète": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full archive"
           }
         }
       }
@@ -350,6 +436,17 @@
         }
       }
     },
+    "Aucun email ne correspond à « %@ ».": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No email matches “%@”."
+          }
+        }
+      }
+    },
     "Aucun résultat": {
       "extractionState": "manual",
       "localizations": {
@@ -357,6 +454,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "No results"
+          }
+        }
+      }
+    },
+    "Authentification échouée : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentication failed: %@"
           }
         }
       }
@@ -472,6 +580,28 @@
         }
       }
     },
+    "Charger": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load"
+          }
+        }
+      }
+    },
+    "Charger les images restantes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load the remaining images"
+          }
+        }
+      }
+    },
     "Choisir": {
       "extractionState": "manual",
       "localizations": {
@@ -549,6 +679,17 @@
         }
       }
     },
+    "Choisissez un ou plusieurs fichiers .mbox à importer dans « %@ »": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose one or more .mbox files to import into “%@”"
+          }
+        }
+      }
+    },
     "Cliquez sur + pour ajouter un compte IMAP.": {
       "extractionState": "manual",
       "localizations": {
@@ -556,6 +697,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Click + to add an IMAP account."
+          }
+        }
+      }
+    },
+    "Commande %@ refusée : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command %1$@ refused: %2$@"
           }
         }
       }
@@ -593,6 +745,28 @@
         }
       }
     },
+    "Connexion au serveur…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to the server…"
+          }
+        }
+      }
+    },
+    "Connexion impossible : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot connect: %@"
+          }
+        }
+      }
+    },
     "Connexion réussie": {
       "extractionState": "manual",
       "localizations": {
@@ -611,6 +785,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecting…"
+          }
+        }
+      }
+    },
+    "Copie archivée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived copy"
+          }
+        }
+      }
+    },
+    "Copie archivée hors-ligne — images intégrées au backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline archived copy — images embedded at backup time."
           }
         }
       }
@@ -714,6 +910,17 @@
         }
       }
     },
+    "Dossier introuvable : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder not found: %@"
+          }
+        }
+      }
+    },
     "Dossiers à sauvegarder": {
       "extractionState": "manual",
       "localizations": {
@@ -725,6 +932,28 @@
         }
       }
     },
+    "Déconnecté du serveur": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnected from the server"
+          }
+        }
+      }
+    },
+    "Délai d'attente dépassé": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timed out"
+          }
+        }
+      }
+    },
     "En cours…": {
       "extractionState": "manual",
       "localizations": {
@@ -732,6 +961,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "In progress…"
+          }
+        }
+      }
+    },
+    "En plus, chaque mail est enregistré dans un fichier .eml autonome qui récupère les images distantes (liens http) avant qu'elles ne disparaissent. Réimportable dans n'importe quel client mail. ⚠️ Télécharge depuis les serveurs des expéditeurs au moment du backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On top of that, each message is saved as a self-contained .eml file that fetches remote images (http links) before they disappear. Re-importable into any mail client. ⚠️ Downloads from the senders' servers at backup time."
           }
         }
       }
@@ -758,6 +998,17 @@
         }
       }
     },
+    "Enregistrer %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save %@"
+          }
+        }
+      }
+    },
     "Envoyés": {
       "extractionState": "manual",
       "localizations": {
@@ -780,6 +1031,17 @@
         }
       }
     },
+    "Erreur Keychain : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keychain error: %@"
+          }
+        }
+      }
+    },
     "Erreur de lecture": {
       "extractionState": "manual",
       "localizations": {
@@ -787,6 +1049,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Read error"
+          }
+        }
+      }
+    },
+    "Erreur de parsing : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parse error: %@"
           }
         }
       }
@@ -809,6 +1082,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export this message as an .eml file (attachments included)"
+          }
+        }
+      }
+    },
+    "Filtre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter"
           }
         }
       }
@@ -868,6 +1152,17 @@
         }
       }
     },
+    "Import → %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import → %@"
+          }
+        }
+      }
+    },
     "Importation en cours…": {
       "extractionState": "manual",
       "localizations": {
@@ -875,6 +1170,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importing…"
+          }
+        }
+      }
+    },
+    "Importer des fichiers mbox": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import mbox files"
           }
         }
       }
@@ -923,6 +1229,17 @@
         }
       }
     },
+    "Le .mbox contient déjà chaque mail complet, pièces jointes et images intégrées comprises — c'est la sauvegarde de référence.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The .mbox already holds every message in full, attachments and embedded images included — it is the canonical backup."
+          }
+        }
+      }
+    },
     "Le backup est en cours, les emails apparaîtront à la fin.": {
       "extractionState": "manual",
       "localizations": {
@@ -963,6 +1280,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "The backup folder is empty."
+          }
+        }
+      }
+    },
+    "Le mot de passe enregistré dans le trousseau et le suivi des messages déjà téléchargés seront effacés. Les fichiers .mbox déjà sauvegardés restent sur le disque.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The password stored in the keychain and the record of which messages were already downloaded will be erased. The .mbox files already backed up stay on disk."
           }
         }
       }
@@ -1022,17 +1350,6 @@
         }
       }
     },
-    "Les fichiers .mbox sont organisés par compte et dossier, puis par année (ex. INBOX_2024.mbox).": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The .mbox files are organized by account and folder, then by year (e.g. INBOX_2024.mbox)."
-          }
-        }
-      }
-    },
     "Les fichiers .mbox sont organisés par compte et dossier, puis par année et mois (ex. INBOX_2024-03.mbox).": {
       "extractionState": "manual",
       "localizations": {
@@ -1055,6 +1372,28 @@
         }
       }
     },
+    "Literal trop grand : %lld octets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Literal too large: %lld bytes"
+          }
+        }
+      }
+    },
+    "Lus uniquement": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read only"
+          }
+        }
+      }
+    },
     "MailKeep": {
       "extractionState": "manual",
       "localizations": {
@@ -1066,6 +1405,17 @@
         }
       }
     },
+    "Marqués (Flagged)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flagged"
+          }
+        }
+      }
+    },
     "Message à restaurer": {
       "extractionState": "manual",
       "localizations": {
@@ -1073,6 +1423,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Message to restore"
+          }
+        }
+      }
+    },
+    "Messages à sauvegarder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages to back up"
           }
         }
       }
@@ -1110,6 +1471,17 @@
         }
       }
     },
+    "Mot de passe non trouvé — veuillez le saisir à nouveau.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password not found — please enter it again."
+          }
+        }
+      }
+    },
     "Nom affiché": {
       "extractionState": "manual",
       "localizations": {
@@ -1132,6 +1504,17 @@
         }
       }
     },
+    "Non lus uniquement": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unread only"
+          }
+        }
+      }
+    },
     "Nouveau compte": {
       "extractionState": "manual",
       "localizations": {
@@ -1139,6 +1522,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "New account"
+          }
+        }
+      }
+    },
+    "OK": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
@@ -1172,17 +1566,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next backup"
-          }
-        }
-      }
-    },
-    "Quitter": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quit"
           }
         }
       }
@@ -1227,6 +1610,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resume"
+          }
+        }
+      }
+    },
+    "Restauration → %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore → %@"
           }
         }
       }
@@ -1297,6 +1691,17 @@
         }
       }
     },
+    "Réglages du compte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account settings"
+          }
+        }
+      }
+    },
     "Réinitialiser": {
       "extractionState": "manual",
       "localizations": {
@@ -1304,6 +1709,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset"
+          }
+        }
+      }
+    },
+    "Réinitialiser le cache de %@ ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset the cache for %@?"
           }
         }
       }
@@ -1326,6 +1742,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Re-inject this message into an IMAP folder"
+          }
+        }
+      }
+    },
+    "Réinjection échouée : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Append failed: %@"
+          }
+        }
+      }
+    },
+    "Réponse inattendue : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unexpected response: %@"
           }
         }
       }
@@ -1359,6 +1797,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "IMAP server (e.g. imap.gmail.com)"
+          }
+        }
+      }
+    },
+    "Seuls les messages déjà lus sont sauvegardés. Les non lus seront ignorés jusqu'à leur lecture.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only messages already read are backed up. Unread ones are skipped until they are read."
+          }
+        }
+      }
+    },
+    "Seuls les messages marqués (drapeau) sont sauvegardés.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only flagged messages are backed up."
+          }
+        }
+      }
+    },
+    "Seuls les messages non lus sont sauvegardés.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only unread messages are backed up."
           }
         }
       }
@@ -1418,6 +1889,17 @@
         }
       }
     },
+    "Supprimer la sauvegarde de « %@ » ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the backup of “%@”?"
+          }
+        }
+      }
+    },
     "Supprimer la sauvegarde…": {
       "extractionState": "manual",
       "localizations": {
@@ -1425,6 +1907,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete backup…"
+          }
+        }
+      }
+    },
+    "Supprimer le compte « %@ » ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the account “%@”?"
           }
         }
       }
@@ -1495,17 +1988,6 @@
         }
       }
     },
-    "Taille du cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cache size"
-          }
-        }
-      }
-    },
     "Taille du cache : %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1561,6 +2043,28 @@
         }
       }
     },
+    "Tous les messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All messages"
+          }
+        }
+      }
+    },
+    "Tous les messages du dossier seront sauvegardés.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every message in the folder will be backed up."
+          }
+        }
+      }
+    },
     "Tout réinitialiser…": {
       "extractionState": "manual",
       "localizations": {
@@ -1594,13 +2098,24 @@
         }
       }
     },
-    "UID %@": {
+    "Télécharger et inclure les images distantes": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "UID %@"
+            "value": "Download and embed remote images"
+          }
+        }
+      }
+    },
+    "UID %u": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UID %u"
           }
         }
       }
@@ -1612,6 +2127,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved UIDs"
+          }
+        }
+      }
+    },
+    "Version originale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original version"
           }
         }
       }
@@ -1649,39 +2175,6 @@
         }
       }
     },
-    "existants": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "existing"
-          }
-        }
-      }
-    },
-    "nouveaux": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "new"
-          }
-        }
-      }
-    },
-    "téléchargés": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "downloaded"
-          }
-        }
-      }
-    },
     "À": {
       "extractionState": "manual",
       "localizations": {
@@ -1715,13 +2208,46 @@
         }
       }
     },
-    "Écriture mbox…": {
+    "Échec de l'enregistrement": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Writing mbox…"
+            "value": "Save failed"
+          }
+        }
+      }
+    },
+    "Échec de l'enregistrement du mot de passe (Keychain %d).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the password (Keychain %d)."
+          }
+        }
+      }
+    },
+    "Échec de l'export": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed"
+          }
+        }
+      }
+    },
+    "Échec de la lecture du mot de passe (Keychain %d).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the password (Keychain %d)."
           }
         }
       }

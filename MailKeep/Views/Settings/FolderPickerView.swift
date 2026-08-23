@@ -15,9 +15,9 @@ struct FolderPickerView: View {
         case connecting, authenticating, listing
         var label: String {
             switch self {
-            case .connecting:     return "Connexion au serveur…"
-            case .authenticating: return "Authentification…"
-            case .listing:        return "Récupération des dossiers…"
+            case .connecting:     return String(localized: "Connexion au serveur…")
+            case .authenticating: return String(localized: "Authentification…")
+            case .listing:        return String(localized: "Récupération des dossiers…")
             }
         }
         var systemImage: String {

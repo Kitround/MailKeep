@@ -344,8 +344,8 @@ final class BackupEngine: ObservableObject {
         guard let state = appState, let baseURL = state.backupBaseURL else { return }
 
         let panel = NSOpenPanel()
-        panel.title = "Importer des fichiers mbox"
-        panel.message = "Choisissez un ou plusieurs fichiers .mbox à importer dans « \(folder.displayName) »"
+        panel.title = String(localized: "Importer des fichiers mbox")
+        panel.message = String(localized: "Choisissez un ou plusieurs fichiers .mbox à importer dans « \(folder.displayName) »")
         if let mboxType = UTType(filenameExtension: "mbox") {
             panel.allowedContentTypes = [mboxType]
         }
@@ -368,7 +368,7 @@ final class BackupEngine: ObservableObject {
         var progress = BackupProgress(
             accountID: account.id,
             accountLabel: account.label,
-            folderName: "Import → \(folder.displayName)"
+            folderName: String(localized: "Import → \(folder.displayName)")
         )
         progress.phase = .importing
         progress.total = urls.count
@@ -445,7 +445,7 @@ final class BackupEngine: ObservableObject {
         var progress = BackupProgress(
             accountID: account.id,
             accountLabel: account.label,
-            folderName: "Restauration → \(folder.displayName)"
+            folderName: String(localized: "Restauration → \(folder.displayName)")
         )
         let progressID = progress.id
         publish(progress, force: true)
@@ -516,7 +516,7 @@ final class BackupEngine: ObservableObject {
         var progress = BackupProgress(
             accountID: account.id,
             accountLabel: account.label,
-            folderName: "Restauration → \(folder.displayName)"
+            folderName: String(localized: "Restauration → \(folder.displayName)")
         )
         progress.total = 1
         let progressID = progress.id

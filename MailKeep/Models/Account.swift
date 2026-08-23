@@ -76,10 +76,10 @@ enum MessageFilter: String, Codable, CaseIterable, Hashable {
 
     var displayName: String {
         switch self {
-        case .all:     return "Tous les messages"
-        case .seen:    return "Lus uniquement"
-        case .unseen:  return "Non lus uniquement"
-        case .flagged: return "Marqués (Flagged)"
+        case .all:     return String(localized: "Tous les messages")
+        case .seen:    return String(localized: "Lus uniquement")
+        case .unseen:  return String(localized: "Non lus uniquement")
+        case .flagged: return String(localized: "Marqués (Flagged)")
         }
     }
 }
@@ -102,13 +102,17 @@ struct BackupSchedule: Codable, Hashable {
         return next <= Date()
     }
 
-    static let intervalOptions: [(label: String, minutes: Int)] = [
-        ("15 minutes", 15),
-        ("30 minutes", 30),
-        ("1 heure", 60),
-        ("6 heures", 360),
-        ("12 heures", 720),
-        ("24 heures", 1440),
-        ("7 jours", 10080),
-    ]
+    /// Computed, not a `static let`: a stored one is built once, on first use, and would
+    /// keep whatever language was in force at that moment.
+    static var intervalOptions: [(label: String, minutes: Int)] {
+        [
+            (String(localized: "15 minutes"), 15),
+            (String(localized: "30 minutes"), 30),
+            (String(localized: "1 heure"), 60),
+            (String(localized: "6 heures"), 360),
+            (String(localized: "12 heures"), 720),
+            (String(localized: "24 heures"), 1440),
+            (String(localized: "7 jours"), 10080),
+        ]
+    }
 }

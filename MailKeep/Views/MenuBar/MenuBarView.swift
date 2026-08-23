@@ -70,14 +70,16 @@ private enum MenuBarMetrics {
 /// A clickable row in a menu bar panel: hover highlight, like a menu item. Reuses the
 /// sidebar rows' hover fill so the app keeps a single visual vocabulary.
 private struct MenuBarButton: View {
-    let title: String
+    // `LocalizedStringKey`, not `String`: `Text(someString)` is the verbatim overload, so
+    // every entry in this panel stayed French whatever the language.
+    let title: LocalizedStringKey
     let systemImage: String
     var enabled: Bool = true
     let action: () -> Void
 
     @State private var isHovered = false
 
-    init(_ title: String, systemImage: String, enabled: Bool = true, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringKey, systemImage: String, enabled: Bool = true, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
         self.enabled = enabled

@@ -52,7 +52,7 @@ struct ProgressDetailView: View {
                     .progressViewStyle(.linear)
                     .frame(maxWidth: 360)
 
-                Text(progress.phase.rawValue)
+                Text(progress.phase.label)
                     .font(.headline)
 
                 if progress.total > 0 {

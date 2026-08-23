@@ -117,15 +117,20 @@ struct EmailListView: View {
         }
     }
 
+    /// `.navigationTitle` takes a plain `String` here, which is the verbatim overload —
+    /// every one of these titles stayed French. Each is looked up explicitly instead.
     private var navigationTitle: String {
-        if isFolderBacking { return "\(folder.displayName) — backup en cours…" }
+        if isFolderBacking {
+            return String(localized: "\(folder.displayName) — backup en cours…")
+        }
         if loader.isSearching {
-            return "\(loader.visibleEmails.count) résultat\(loader.visibleEmails.count == 1 ? "" : "s")"
+            let n = loader.visibleEmails.count
+            return String(localized: "\(n) résultat\(n == 1 ? "" : "s")")
         }
         if loader.isLoading && loader.totalCount > 0 {
-            return "\(folder.displayName) — \(loader.totalCount) chargés…"
+            return String(localized: "\(folder.displayName) — \(loader.totalCount) chargés…")
         }
         let n = loader.totalCount
-        return "\(folder.displayName) — \(n) email\(n == 1 ? "" : "s")"
+        return String(localized: "\(folder.displayName) — \(n) email\(n == 1 ? "" : "s")")
     }
 }

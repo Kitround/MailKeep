@@ -17,7 +17,7 @@ struct BackupHistoryView: View {
     var title: String {
         if let folder = appState.selectedFolder { return folder.displayName }
         if let account = appState.selectedAccount { return account.label.isEmpty ? account.host : account.label }
-        return "Historique"
+        return String(localized: "Historique")
     }
 
     var body: some View {

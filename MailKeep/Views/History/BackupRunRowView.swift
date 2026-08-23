@@ -89,7 +89,7 @@ struct BackupRunRowView: View {
         case .inProgress:
             if let progress = activeProgress {
                 HStack(spacing: 10) {
-                    Text(progress.phase.rawValue)
+                    Text(progress.phase.label)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if progress.total > 0 {

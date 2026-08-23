@@ -98,19 +98,19 @@ struct FolderRowView: View {
     private var actionItems: [MenuAction] {
         let noBackupDir = appState.backupBaseURL == nil
         return [
-            MenuAction("Sauvegarder maintenant",
+            MenuAction(String(localized: "Sauvegarder maintenant"),
                        enabled: !isRunning && folder.isEnabled && !noBackupDir) {
                 Task { await backupEngine.backupFolder(account: account, folder: folder) }
             },
-            MenuAction("Restaurer…", enabled: !isRunning && !noBackupDir) {
+            MenuAction(String(localized: "Restaurer…"), enabled: !isRunning && !noBackupDir) {
                 select()
                 showRestore = true
             },
-            MenuAction("Importer des fichiers mbox…", enabled: !isRunning && !noBackupDir) {
+            MenuAction(String(localized: "Importer des fichiers mbox…"), enabled: !isRunning && !noBackupDir) {
                 backupEngine.importMbox(for: folder, on: account)
             },
             .separator,
-            MenuAction("Supprimer la sauvegarde…", enabled: !isRunning && !noBackupDir) {
+            MenuAction(String(localized: "Supprimer la sauvegarde…"), enabled: !isRunning && !noBackupDir) {
                 showDeleteConfirm = true
             },
         ]
@@ -123,6 +123,8 @@ struct FolderRowView: View {
             if items[i].isSeparator {
                 Divider()
             } else {
+                // `title` is already localized where the action is built; a plain
+                // `String` here picks the verbatim overload, which is what we want.
                 Button(items[i].title) { items[i].run() }
                     .disabled(!items[i].enabled)
             }
