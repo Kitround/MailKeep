@@ -68,7 +68,7 @@ struct AppSettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("UIDs sauvegardés")
                             .fontWeight(.medium)
-                        Text("Taille du cache : \(formatSize(cacheSize))")
+                        Text("Taille du cache : \(cacheSize.formatted(.byteCount(style: .file)))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -186,9 +186,4 @@ struct AppSettingsView: View {
         cacheSize = stateStore.cacheSize()
     }
 
-    private func formatSize(_ bytes: Int64) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .file
-        return formatter.string(fromByteCount: bytes)
-    }
 }

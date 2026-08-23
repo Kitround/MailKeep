@@ -53,6 +53,14 @@ struct BackupProgress: Identifiable, Sendable {
         case done
         case failed
 
+        /// The run is over — what is on screen is a result, not work in progress.
+        var isTerminal: Bool {
+            switch self {
+            case .stopped, .done, .failed: return true
+            default: return false
+            }
+        }
+
         var label: String {
             switch self {
             case .connecting:          return String(localized: "Connexion…")

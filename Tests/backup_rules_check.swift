@@ -9,6 +9,7 @@
 //          MailKeep/Models/EmailMessage.swift MailKeep/Storage/MboxStore.swift \
 //          MailKeep/Storage/EmailParser.swift MailKeep/Storage/MessageArchiver.swift \
 //          MailKeep/Storage/EmailIndex.swift MailKeep/Views/EmailList/EmailLoader.swift \
+//          MailKeep/IMAP/IMAPParser.swift MailKeep/IMAP/IMAPResponse.swift \
 //          Tests/backup_rules_check.swift -o /tmp/rulescheck && /tmp/rulescheck
 
 import Foundation
@@ -212,6 +213,31 @@ if let written = try? MboxStore.appendMessage(messageData: src,
 } else {
     check(false, "mbox round trip")
 }
+
+print("\nmailbox names — modified UTF-7 is what the protocol speaks")
+// Nothing decoded them, so every non-English mailbox showed its wire spelling.
+for (wire, shown) in [("INBOX", "INBOX"),
+                      ("Envoy&AOk-s", "Envoyés"),
+                      ("&AMk-l&AOk-ments supprim&AOk-s", "Éléments supprimés"),
+                      ("Caf&AOk-", "Café"),
+                      ("&ZeVnLIqe-", "日本語"),
+                      ("&BBoEPgRABDcEOAQ9BDA-", "Корзина"),
+                      ("Sent &- Drafts", "Sent & Drafts"),
+                      ("&-", "&")] {
+    let got = IMAPParser.decodeMailboxName(wire)
+    check(got == shown, "\(wire.debugDescription) → \(got.debugDescription)")
+}
+// Malformed input is shown, never swallowed.
+check(IMAPParser.decodeMailboxName("&AOk") == "&AOk", "unterminated shift kept verbatim")
+check(IMAPParser.decodeMailboxName("&!!!-x") == "&!!!-x", "undecodable shift kept verbatim")
+check(IMAPParser.decodeMailboxName("") == "", "empty name")
+// The display name goes through it; the wire name must not change — it is what SELECT
+// takes and what the .mbox files are named after.
+let folder = MailFolder(name: "&AMk-l&AOk-ments supprim&AOk-s")
+check(folder.displayName == "Éléments supprimés", "folder displays decoded")
+check(folder.name == "&AMk-l&AOk-ments supprim&AOk-s", "folder keeps its wire name")
+check(MboxStore.sanitize(folder.name) == "&AMk-l&AOk-ments supprim&AOk-s",
+      "the file name on disk is unchanged, so existing backups still match")
 
 print(failures == 0 ? "\nAll green." : "\n\(failures) failure(s).")
 if failures > 0 { exit(1) }

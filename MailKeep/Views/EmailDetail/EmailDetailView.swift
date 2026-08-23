@@ -112,9 +112,9 @@ struct EmailDetailView: View {
     }
 
     private func presentExportPanel(for emlData: Data) {
-        let safeName = email.subject
-            .components(separatedBy: CharacterSet(charactersIn: "/\\?%*:|\"<>"))
-            .joined(separator: "_")
+        // `MboxStore.sanitize` owns the illegal-character set; a second copy of it here
+        // was one edit away from disagreeing with the first.
+        let safeName = MboxStore.sanitize(email.subject)
             .trimmingCharacters(in: .whitespaces)
         let defaultName = safeName.isEmpty ? "email" : safeName
 
@@ -229,20 +229,33 @@ struct EmailDetailView: View {
                 }
             } else if let html = email.bodyHTML, !html.isEmpty {
                 VStack(spacing: 0) {
-                    if !allowRemoteContent {
+                    // The bar survives "Charger": the whole thing used to live behind
+                    // `!allowRemoteContent`, so loading the images took the way to the
+                    // archived copy — the better version of the message — with it.
+                    if !allowRemoteContent || archivedFileURL != nil {
                         HStack(spacing: 8) {
-                            Image(systemName: "photo.badge.exclamationmark")
-                                .foregroundStyle(.secondary)
-                            Text("Images distantes bloquées pour protéger votre vie privée.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            if !allowRemoteContent {
+                                Image(systemName: "photo.badge.exclamationmark")
+                                    .foregroundStyle(.secondary)
+                                Text("Images distantes bloquées pour protéger votre vie privée.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Image(systemName: "archivebox")
+                                    .foregroundStyle(.secondary)
+                                Text("Une copie archivée hors-ligne existe pour ce message.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             Spacer()
                             if archivedFileURL != nil {
                                 Button("Copie archivée") { showArchived = true }
                                     .controlSize(.small)
                             }
-                            Button("Charger") { allowRemoteContent = true }
-                                .controlSize(.small)
+                            if !allowRemoteContent {
+                                Button("Charger") { allowRemoteContent = true }
+                                    .controlSize(.small)
+                            }
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 6)

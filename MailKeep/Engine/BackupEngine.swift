@@ -110,8 +110,11 @@ final class BackupEngine: ObservableObject {
         // The same folder can be started from the menu bar, the window, ⌘⇧B and the
         // scheduler. Two concurrent runs wrote the same .mbox and the same JSON index in
         // parallel — corrupted index and duplicated messages.
+        // `!isTerminal`: a finished run stays on screen for two seconds so the result is
+        // readable, and during those two seconds this guard silently refused to start the
+        // folder again.
         let alreadyRunning = state.activeProgress.values.contains {
-            $0.accountID == account.id && $0.folderName == folder.name
+            $0.accountID == account.id && $0.folderName == folder.name && !$0.phase.isTerminal
         }
         guard !alreadyRunning else { return false }
 
@@ -141,12 +144,23 @@ final class BackupEngine: ObservableObject {
 
             var client = IMAPClient()
 
+            // Set once the folder is first selected, then enforced on every reconnect.
+            var expectedUIDValidity: UInt32 = 0
+
             func reconnect() async throws {
                 try? await client.logout()
                 client = IMAPClient()
                 try await client.connect(host: account.host, port: account.port)
                 try await client.login(username: account.username, password: password)
-                _ = try await client.selectFolder(folder.name)
+                let status = try await client.selectFolder(folder.name)
+                // A mailbox rebuilt between two connections hands the same UIDs to
+                // different messages. Refetching one then would have stored the wrong
+                // message and marked that UID done — wrong mail, silently, for good.
+                guard status.uidValidity == expectedUIDValidity || status.uidValidity == 0 else {
+                    throw IMAPError.unexpectedResponse(
+                        "UIDVALIDITY changed mid-run (\(expectedUIDValidity) → \(status.uidValidity))"
+                    )
+                }
             }
 
             progress.phase = .connecting
@@ -160,6 +174,7 @@ final class BackupEngine: ObservableObject {
             progress.phase = .selectingFolder
             publish(progress, force: true)
             let folderStatus = try await client.selectFolder(folder.name)
+            expectedUIDValidity = folderStatus.uidValidity
 
             // UID validity check — if the server reassigned UIDs, wipe and start over
             var folderState = stateStore.load(accountID: account.id, folderName: folder.name)

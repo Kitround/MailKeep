@@ -30,7 +30,8 @@ struct BackupRunRowView: View {
             VStack(alignment: .leading, spacing: 4) {
                 // Row 1: folder + account + date
                 HStack(alignment: .firstTextBaseline) {
-                    Text(run.folderName)
+                    // The run stores the wire name; show it the way the sidebar does.
+                    Text(MailFolder(name: run.folderName).displayName)
                         .font(.headline)
                     Text("–")
                         .foregroundStyle(.tertiary)
@@ -132,7 +133,7 @@ struct BackupRunRowView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if run.bytesWritten > 0 {
-                    Text(formatBytes(run.bytesWritten))
+                    Text(run.bytesWritten.formatted(.byteCount(style: .file)))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -170,14 +171,4 @@ struct BackupRunRowView: View {
         }
     }
 
-    // MARK: - Helpers
-
-    private func formatBytes(_ bytes: Int64) -> String {
-        let kb = Double(bytes) / 1_000
-        let mb = kb / 1_000
-        let gb = mb / 1_000
-        if gb >= 1  { return String(format: "%.1f Go", gb) }
-        if mb >= 1  { return String(format: "%.1f Mo", mb) }
-        return String(format: "%.0f Ko", kb)
-    }
 }

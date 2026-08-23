@@ -30,12 +30,10 @@ struct EmailAttachment: Identifiable, Sendable {
         return "paperclip"
     }
 
+    /// Foundation's, not ours: the hand-rolled one hard-coded "Mo"/"Ko"/"o", which is
+    /// French whatever the language, and there were three such formatters in the app.
     var formattedSize: String {
-        let kb = Double(size) / 1_000
-        let mb = kb / 1_000
-        if mb >= 1  { return String(format: "%.1f Mo", mb) }
-        if kb >= 1  { return String(format: "%.0f Ko", kb) }
-        return "\(size) o"
+        Int64(size).formatted(.byteCount(style: .file))
     }
 }
 

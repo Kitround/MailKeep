@@ -2131,6 +2131,17 @@
         }
       }
     },
+    "Une copie archivée hors-ligne existe pour ce message.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An offline archived copy exists for this message."
+          }
+        }
+      }
+    },
     "Version originale": {
       "extractionState": "manual",
       "localizations": {

@@ -30,7 +30,11 @@ struct MailFolder: Identifiable, Codable, Hashable, Sendable {
         case "Spam":             return String(localized: "Indésirables")
         case "Archive":          return String(localized: "Archives")
         case "Archives":         return String(localized: "Archives")
-        default:                 return name.components(separatedBy: "/").last ?? name
+        default:
+            // The leaf of the path, decoded: mailbox names come off the wire in modified
+            // UTF-7, so anything non-English arrived spelled "&AOk-" and stayed that way.
+            let leaf = name.components(separatedBy: "/").last ?? name
+            return IMAPParser.decodeMailboxName(leaf)
         }
     }
 }

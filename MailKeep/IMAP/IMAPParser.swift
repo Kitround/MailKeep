@@ -101,6 +101,61 @@ enum IMAPParser {
         return UInt32(digits)
     }
 
+    // MARK: - Mailbox names (modified UTF-7, RFC 3501 §5.1.3)
+
+    /// Decodes a mailbox name from the modified UTF-7 the protocol carries them in.
+    ///
+    /// Anything outside printable ASCII travels as base64 of UTF-16BE between `&` and `-`,
+    /// with `,` standing in for `/` and no padding. Nothing decoded it, so "Éléments
+    /// supprimés" showed up in the sidebar spelled `&AMk-l&AOk-ments supprim&AOk-s`, and
+    /// every non-English mailbox with it.
+    ///
+    /// Only for display. The undecoded name is what `SELECT` and `APPEND` take, and what
+    /// the .mbox files on disk are named after — decoding it there would orphan every
+    /// existing backup.
+    static func decodeMailboxName(_ raw: String) -> String {
+        guard raw.contains("&") else { return raw }
+        var out = ""
+        var i = raw.startIndex
+        while i < raw.endIndex {
+            guard raw[i] == "&" else {
+                out.append(raw[i])
+                i = raw.index(after: i)
+                continue
+            }
+            guard let close = raw[raw.index(after: i)...].firstIndex(of: "-") else {
+                // Unterminated shift — show the rest as it came rather than drop it.
+                out.append(contentsOf: raw[i...])
+                return out
+            }
+            let encoded = raw[raw.index(after: i)..<close]
+            if encoded.isEmpty {
+                out.append("&")                       // "&-" is a literal ampersand
+            } else if let decoded = decodeModifiedBase64(String(encoded)) {
+                out.append(decoded)
+            } else {
+                out.append(contentsOf: raw[i...close]) // undecodable: leave it verbatim
+            }
+            i = raw.index(after: close)
+        }
+        return out
+    }
+
+    private static func decodeModifiedBase64(_ s: String) -> String? {
+        var b64 = s.replacingOccurrences(of: ",", with: "/")
+        while b64.count % 4 != 0 { b64.append("=") }
+        guard let data = Data(base64Encoded: b64), !data.isEmpty, data.count % 2 == 0 else {
+            return nil
+        }
+        let bytes = [UInt8](data)
+        var units: [UInt16] = []
+        units.reserveCapacity(bytes.count / 2)
+        for j in stride(from: 0, to: bytes.count, by: 2) {
+            units.append(UInt16(bytes[j]) << 8 | UInt16(bytes[j + 1]))
+        }
+        return String(decoding: units, as: UTF16.self)
+    }
+
     // Extract INTERNALDATE value (quoted string) from FETCH response
     static func parseInternalDate(from line: String) -> String {
         guard let start = line.range(of: "INTERNALDATE \"") else { return "" }
