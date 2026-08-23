@@ -29,10 +29,34 @@ final class AppState: ObservableObject {
 
     var isRunningBackup: Bool { !activeProgress.isEmpty }
 
+    /// Listing the account's directory costs about 2 ms on a five-year mailbox, and this
+    /// is read from a SwiftUI body — so it ran on the main thread on every render, twice,
+    /// several times a second for as long as a backup was publishing progress.
+    ///
+    /// ponytail: a one-second memo rather than invalidation hooks on every path that adds
+    /// or removes a file. The set changes when a backup rolls into a new month, an import
+    /// lands, or a folder's backup is deleted; a second behind is invisible, and a file
+    /// that has gone is one the reader skips anyway. `invalidateMboxURLCache()` covers the
+    /// one case where the delay would show.
+    private var mboxURLCache: (key: String, urls: [URL], at: Date)?
+    private static let mboxCacheTTL: TimeInterval = 1
+
     var selectedMboxURLs: [URL] {
         guard let account = selectedAccount, let folder = selectedFolder,
               let base = backupBaseURL else { return [] }
-        return MboxStore.mboxURLs(baseDir: base, account: account, folderName: folder.name)
+        let key = "\(account.id)|\(folder.name)|\(base.path)"
+        if let cached = mboxURLCache, cached.key == key,
+           Date().timeIntervalSince(cached.at) < Self.mboxCacheTTL {
+            return cached.urls
+        }
+        let urls = MboxStore.mboxURLs(baseDir: base, account: account, folderName: folder.name)
+        mboxURLCache = (key, urls, Date())
+        return urls
+    }
+
+    /// Drops the memo above — for the paths that delete files and must show it at once.
+    func invalidateMboxURLCache() {
+        mboxURLCache = nil
     }
 
     var selectedIndexURL: URL? {

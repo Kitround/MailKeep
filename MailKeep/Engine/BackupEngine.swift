@@ -448,6 +448,7 @@ final class BackupEngine: ObservableObject {
         // user pay for that full pass.
         if importedCount > 0 {
             try? FileManager.default.removeItem(at: idxURL)
+            appState?.invalidateMboxURLCache()
         }
 
         if errorMessages.isEmpty {

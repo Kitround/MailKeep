@@ -10,6 +10,9 @@ final class EmailLoader: ObservableObject {
 
     private var allEmails: [EmailMessage] = []
     private static let pageSize = 50
+    /// How often a rebuild in progress may refresh the list. See `performLoad`.
+    /// `nonisolated`: read from the rebuild, which runs off the main actor.
+    nonisolated private static let partialPublishInterval: TimeInterval = 0.4
     private var visibleCount = EmailLoader.pageSize
 
     var hasMore: Bool { searchQuery.isEmpty && visibleCount < allEmails.count }
@@ -160,6 +163,7 @@ final class EmailLoader: ObservableObject {
         // Slow path: build the index from the mbox files
         let accountDir = mboxURLs.first?.deletingLastPathComponent()
         var allEntries: [EmailIndexEntry] = []
+        var lastPartialPublish = Date.distantPast
 
         for url in mboxURLs.reversed() {
             try Task.checkCancellation()
@@ -204,12 +208,23 @@ final class EmailLoader: ObservableObject {
 
             allEntries.append(contentsOf: fileEntries)
 
-            // Publish partial results (newest-first within each file, not yet sorted globally)
-            let partial = allEntries
-            await MainActor.run { [weak self] in
-                guard let self, self.loadGeneration == generation else { return }
-                self.applyEntries(partial, accountDir: accountDir)
-                self.isLoading = true   // garder le spinner pendant la construction
+            // Publish partial results, at most a few times a second.
+            //
+            // `applyEntries` rebuilds and re-sorts *everything* accumulated so far, on the
+            // main actor. Once per file, that is quadratic in the number of files: a
+            // five-year mailbox of 100 000 messages across 60 monthly files pushed three
+            // million elements through it instead of a hundred thousand — 8 seconds of
+            // frozen interface. Time, not file count, is what bounds it: the work per
+            // publish grows, so the number of publishes must not.
+            let now = Date()
+            if now.timeIntervalSince(lastPartialPublish) >= Self.partialPublishInterval {
+                lastPartialPublish = now
+                let partial = allEntries
+                await MainActor.run { [weak self] in
+                    guard let self, self.loadGeneration == generation else { return }
+                    self.applyEntries(partial, accountDir: accountDir)
+                    self.isLoading = true   // garder le spinner pendant la construction
+                }
             }
         }
 
