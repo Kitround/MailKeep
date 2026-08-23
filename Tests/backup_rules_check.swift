@@ -293,6 +293,39 @@ check(nestedMsg.bodyHTML?.contains("HTML") == true, "html part found")
 check(nestedMsg.attachments.count == 1, "one attachment, not the inner parts too")
 check(nestedMsg.attachments.first?.filename == "doc.pdf", "the attachment is the pdf")
 
+print("\nstored accounts — the JSON already on disk still decodes")
+// `displayName` used to be a stored field and is derived now. Every account saved by an
+// earlier build still carries it, and an account that fails to decode is an account the
+// user loses, password and backup history included.
+let legacyJSON = """
+[{"id":"3F2504E0-4F89-41D3-9A0C-0305E82C3301","label":"Perso","host":"imap.example.com",
+  "port":993,"username":"a@b.c","isEnabled":true,
+  "schedule":{"isEnabled":true,"intervalMinutes":60},
+  "messageFilter":"seen","archiveFullContent":false,
+  "folders":[{"id":"3F2504E0-4F89-41D3-9A0C-0305E82C3302","name":"INBOX",
+              "displayName":"Boîte de réception","isEnabled":true},
+             {"id":"3F2504E0-4F89-41D3-9A0C-0305E82C3303","name":"Envoy&AOk-s",
+              "displayName":"Envoy&AOk-s","isEnabled":false}]}]
+"""
+if let accounts = try? JSONDecoder().decode([IMAPAccount].self, from: Data(legacyJSON.utf8)) {
+    check(accounts.count == 1, "the account decodes")
+    check(accounts.first?.folders.count == 2, "both folders decode")
+    check(accounts.first?.folders.first?.name == "INBOX", "the wire name is what was stored")
+    // The stale stored label is gone; the derived one is right in both languages.
+    check(accounts.first?.folders.last?.name == "Envoy&AOk-s", "second folder keeps its wire name")
+    check(accounts.first?.folders.last?.displayName == "Envoyés", "and displays decoded")
+    check(accounts.first?.folders.last?.isEnabled == false, "isEnabled survives")
+    // And it round-trips back out.
+    if let data = try? JSONEncoder().encode(accounts),
+       let again = try? JSONDecoder().decode([IMAPAccount].self, from: data) {
+        check(again == accounts, "re-encoding and decoding gives the same accounts")
+    } else {
+        check(false, "round trip through JSON")
+    }
+} else {
+    check(false, "legacy account JSON decodes at all")
+}
+
 print(failures == 0 ? "\nAll green." : "\n\(failures) failure(s).")
 if failures > 0 { exit(1) }
 }
