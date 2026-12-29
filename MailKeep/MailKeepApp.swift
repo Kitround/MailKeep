@@ -12,6 +12,7 @@ struct MailKeepApp: App {
     @State private var appState = AppState()
     @State private var backupEngine = BackupEngine()
     @State private var scheduler = SchedulerService()
+    @State private var updates = UpdateService()
 
     var body: some Scene {
         WindowGroup("MailKeep", id: "main") {
@@ -27,6 +28,7 @@ struct MailKeepApp: App {
                     }
                     #endif
                     scheduler.start(appState: appState, engine: backupEngine)
+                    updates.start(appState: appState)
                 }
         }
         .windowStyle(.titleBar)
@@ -34,6 +36,9 @@ struct MailKeepApp: App {
         .defaultSize(width: 1480, height: 860)
         .windowResizability(.contentMinSize)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Rechercher les mises à jour…") { updates.checkForUpdates() }
+            }
             CommandGroup(after: .newItem) {
                 Button("Tout sauvegarder") {
                     Task { await backupEngine.backupAll() }
@@ -57,7 +62,7 @@ struct MailKeepApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            AppSettingsView()
+            AppSettingsView(updates: updates)
                 .environmentObject(appState)
         }
     }

@@ -48,6 +48,9 @@
 		DA65BA9200C6BB55F0D70916 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9418D1EC0D5A4FE1311C143 /* Account.swift */; };
 		EB8AE4003F67845EE0E8E358 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0DD9D271F3C66064FC400CB /* WebView.swift */; };
 		F441A14447FF31E29772B60B /* MailKeepApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80D9F0233FEC8ECB9D5783CA /* MailKeepApp.swift */; };
+		A1B2C3D400000000000000C3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D400000000000000C2 /* Sparkle */; };
+		A1B2C3D400000000000000D2 /* UpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D400000000000000D1 /* UpdateService.swift */; };
+		A1B2C3D400000000000000D4 /* UpdateSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D400000000000000D3 /* UpdateSettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -95,7 +98,20 @@
 		AA00BB11CC22DD33EE44FF56 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		FAFEFA116EDEB273DEFEB287 /* EmailMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailMessage.swift; sourceTree = "<group>"; };
 		FE3DB6F632798400E09F264F /* EmailIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailIndex.swift; sourceTree = "<group>"; };
+		A1B2C3D400000000000000D1 /* UpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateService.swift; sourceTree = "<group>"; };
+		A1B2C3D400000000000000D3 /* UpdateSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1B2C3D400000000000000C4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D400000000000000C3 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		05174F325C64A4330CCCD612 /* Detail */ = {
@@ -219,6 +235,7 @@
 			children = (
 				D7AB080A2A227B8E06275D4A /* BackupEngine.swift */,
 				8C2200602ABF1CCF81008805 /* SchedulerService.swift */,
+				A1B2C3D400000000000000D1 /* UpdateService.swift */,
 			);
 			path = Engine;
 			sourceTree = "<group>";
@@ -237,6 +254,7 @@
 				46BD691A519A32CFA53C86DA /* AccountSettingsView.swift */,
 				7D9A71F3E5839F99F75398A6 /* AppSettingsView.swift */,
 				0CF281BDF3F8E8F845490AA2 /* FolderPickerView.swift */,
+				A1B2C3D400000000000000D3 /* UpdateSettingsView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -277,6 +295,7 @@
 			buildPhases = (
 				8AD804332F96670800ADD8BA /* Resources */,
 				7408EF1C42169449765D93FB /* Sources */,
+				A1B2C3D400000000000000C4 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -284,6 +303,7 @@
 			);
 			name = MailKeep;
 			packageProductDependencies = (
+				A1B2C3D400000000000000C2 /* Sparkle */,
 			);
 			productName = MailKeep;
 			productReference = 4FC361D90D8365EA289ED998 /* MailKeep.app */;
@@ -314,6 +334,9 @@
 			);
 			mainGroup = F1CD7BFE9DC4891C477EA25C;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1B2C3D400000000000000C1 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E76B1413921CF2150D0B7994 /* Products */;
 			projectDirPath = "";
@@ -380,6 +403,8 @@
 				5D4417CFDC34688E673D6A06 /* SidebarView.swift in Sources */,
 				7875F0A8F1D53FDA17A5A8FC /* StateStore.swift in Sources */,
 				EB8AE4003F67845EE0E8E358 /* WebView.swift in Sources */,
+				A1B2C3D400000000000000D2 /* UpdateService.swift in Sources */,
+				A1B2C3D400000000000000D4 /* UpdateSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,7 +418,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = MailKeep/MailKeep.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 28;
+				CURRENT_PROJECT_VERSION = 29;
 				INFOPLIST_FILE = MailKeep/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MailKeep;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -403,7 +428,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.9.8;
+				MARKETING_VERSION = 1.10.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mailkeep.MailKeep;
 				PRODUCT_NAME = MailKeep;
 				SDKROOT = macosx;
@@ -419,7 +444,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = MailKeep/MailKeep.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 28;
+				CURRENT_PROJECT_VERSION = 29;
 				INFOPLIST_FILE = MailKeep/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MailKeep;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -429,7 +454,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.9.8;
+				MARKETING_VERSION = 1.10.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mailkeep.MailKeep;
 				PRODUCT_NAME = MailKeep;
 				SDKROOT = macosx;
@@ -583,6 +608,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A1B2C3D400000000000000C1 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1B2C3D400000000000000C2 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D400000000000000C1 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F8A0A684D8F4A66DDF29848D /* Project object */;
 }

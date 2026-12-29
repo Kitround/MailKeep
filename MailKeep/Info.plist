@@ -28,5 +28,15 @@
 	<string>IMAP email backup and restore to mbox format.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/Kitround/MailKeep/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>/BhTNqOkjMTEJzqmiZrGB2nP3NeF/hLpPv9dnmqHw+U=</string>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>

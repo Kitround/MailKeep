@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AppSettingsView: View {
+    let updates: UpdateService
     @EnvironmentObject var appState: AppState
     @State private var stateStore = StateStore()
     @State private var cacheSize: Int64 = 0
@@ -18,6 +19,9 @@ struct AppSettingsView: View {
 
             historyTab
                 .tabItem { Label("Historique", systemImage: "clock") }
+
+            UpdateSettingsView(updates: updates)
+                .tabItem { Label("Mises à jour", systemImage: "arrow.triangle.2.circlepath") }
         }
         .frame(width: 480, height: 320)
         .onAppear { refreshCacheSize() }
