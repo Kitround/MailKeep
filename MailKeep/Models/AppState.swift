@@ -187,16 +187,60 @@ final class AppState: ObservableObject {
 
     private func loadBackupBookmark() {
         guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return }
+        if let found = Self.resolveBookmark(data, options: .withSecurityScope) {
+            adoptBackupFolder(found)
+        } else {
+            retryBackupBookmark(data)
+        }
+    }
+
+    /// When macOS relaunches the app at login, the disk or network share holding the
+    /// backups may not be mounted yet. The bookmark was resolved once, at launch, so that
+    /// failure lasted until the user quit and reopened the app.
+    ///
+    /// ponytail: polling rather than `didMountNotification`, which would miss a failure
+    /// that has nothing to do with a mount. Ends as soon as a folder is set.
+    private func retryBackupBookmark(_ data: Data) {
+        Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(10))
+                guard let self, self.backupBaseURL == nil else { return }
+                // Off the main actor: an unreachable share can block for a long time.
+                // `.withoutUI`: no login dialog popping up every ten seconds.
+                let found = await Task.detached {
+                    Self.resolveBookmark(data, options: [.withSecurityScope, .withoutUI])
+                }.value
+                guard let found else { continue }
+                // The user may have picked a folder by hand in the meantime.
+                guard self.backupBaseURL == nil else {
+                    found.url.stopAccessingSecurityScopedResource()
+                    return
+                }
+                self.adoptBackupFolder(found)
+                return
+            }
+        }
+    }
+
+    private func adoptBackupFolder(_ found: (url: URL, isStale: Bool)) {
+        backupBaseURL = found.url
+        if found.isStale { saveBackupBookmark(found.url) }
+    }
+
+    /// Resolves the bookmark and opens access to it. Nil when either step fails: a folder
+    /// the sandbox will not let us into is no more usable than a missing one.
+    nonisolated private static func resolveBookmark(
+        _ data: Data, options: URL.BookmarkResolutionOptions
+    ) -> (url: URL, isStale: Bool)? {
         var isStale = false
-        if let url = try? URL(
+        guard let url = try? URL(
             resolvingBookmarkData: data,
-            options: .withSecurityScope,
+            options: options,
             relativeTo: nil,
             bookmarkDataIsStale: &isStale
-        ) {
-            _ = url.startAccessingSecurityScopedResource()
-            backupBaseURL = url
-            if isStale { saveBackupBookmark(url) }
-        }
+        ) else { return nil }
+        guard url.startAccessingSecurityScopedResource()
+                || FileManager.default.isReadableFile(atPath: url.path) else { return nil }
+        return (url, isStale)
     }
 }
