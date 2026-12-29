@@ -2307,13 +2307,13 @@
         }
       }
     },
-    "Une mise à jour téléchargée s'installe quand vous quittez MailKeep.": {
+    "Une mise à jour téléchargée s'installe quand vous quittez MailKeep. macOS redemande ensuite l'accès aux mots de passe : choisissez « Toujours autoriser », sinon les backups automatiques restent en attente.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A downloaded update installs when you quit MailKeep."
+            "value": "A downloaded update installs when you quit MailKeep. macOS then asks again for access to the passwords: choose “Always Allow”, or automatic backups stay on hold."
           }
         }
       }

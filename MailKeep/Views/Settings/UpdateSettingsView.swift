@@ -35,7 +35,9 @@ struct UpdateSettingsView: View {
                     .onChange(of: installs) { _, new in updates.updater.automaticallyDownloadsUpdates = new }
                     .disabled(!checks)
             } footer: {
-                Text("Une mise à jour téléchargée s'installe quand vous quittez MailKeep.")
+                // The keychain knows an app without an Apple certificate by its exact hash, so
+                // every new build has to be allowed again.
+                Text("Une mise à jour téléchargée s'installe quand vous quittez MailKeep. macOS redemande ensuite l'accès aux mots de passe : choisissez « Toujours autoriser », sinon les backups automatiques restent en attente.")
                     .foregroundStyle(.secondary)
                     .font(.caption)
             }
